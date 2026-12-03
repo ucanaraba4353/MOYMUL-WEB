@@ -1195,6 +1195,8 @@
       html, .message-list { scroll-behavior: auto; }
     }
 
+    .err { margin: 0; color: var(--danger); font-size: .85rem; }
+    .meta { font-size: .85rem; }
     .toast {
       position: fixed;
       left: 50%;
@@ -1234,13 +1236,79 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script>
+    // ====== SUPABASE AYARI: kurulumdan sonra iki tırnağın içine yapıştır ======
+    const SB_URL = "https://hgexahplksgoittddiak.supabase.co";   // örn: https://abcdxyz.supabase.co
+    const SB_KEY = "sb_publishable_JVMr437NRg-df7NAvCQtMQ_hVhLbaNH";   // "anon public" anahtarı
+    // ===========================================================================
+    const SB_ON = !!(SB_URL && SB_KEY);
+    let sbTok = null;
+    try { sbTok = JSON.parse(localStorage.getItem("yd_sb") || "null"); } catch (e) {}
+    const sbH = x => {
+      const h = { apikey: SB_KEY, "Content-Type": "application/json", ...x };
+      const bearer = (sbTok && sbTok.access_token) || (SB_KEY.startsWith("eyJ") ? SB_KEY : "");
+      if (bearer) h.Authorization = "Bearer " + bearer;
+      return h;
+    };
+    async function sbReq(path, o = {}, retry = true) {
+      const r = await fetch(SB_URL + path, { ...o, headers: sbH(o.headers) });
+      if (r.status === 401 && retry && sbTok && sbTok.refresh_token && !path.startsWith("/auth/v1/token")) {
+        try {
+          const rr = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: sbTok.refresh_token }) });
+          const j = await rr.json();
+          if (j.access_token) { sbTok = { ...sbTok, access_token: j.access_token, refresh_token: j.refresh_token }; localStorage.setItem("yd_sb", JSON.stringify(sbTok)); return sbReq(path, o, false); }
+        } catch (e) {}
+      }
+      const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+      if (!r.ok) { const er = new Error("sb"); er.userMsg = (j && (j.msg || j.error_description || j.message)) || "Sunucu hatası"; throw er; }
+      return j;
+    }
+    async function sbAuth(kind, email, pw) {
+      const j = await sbReq(kind === "register" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password: pw }) });
+      if (!j || !j.access_token) { const e = new Error("c"); e.userMsg = "E-posta onayı açık görünüyor. Supabase'de 'Confirm email' kapatılmalı."; throw e; }
+      sbTok = { access_token: j.access_token, refresh_token: j.refresh_token, uid: j.user.id };
+      localStorage.setItem("yd_sb", JSON.stringify(sbTok));
+      return sbTok;
+    }
+    async function sbUpload(blob, name) {
+      await sbReq("/rest/v1/profiles?select=id&limit=1").catch(() => {});
+      const r = await fetch(SB_URL + "/storage/v1/object/media/" + name, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + sbTok.access_token, "Content-Type": blob.type || "application/octet-stream", "x-upsert": "true" }, body: blob });
+      if (!r.ok) { const e = new Error("up"); e.userMsg = "Yükleme başarısız (dosya 50 MB'ı geçmiş olabilir)."; throw e; }
+      return SB_URL + "/storage/v1/object/public/media/" + name;
+    }
+    const pubUser = u => { const { pass, salt, email, ...r } = u; return { ...r, isOwner: !!(u.isOwner || isBoss(u)) }; };
+    const sbUp = (table, rows) => rows.length ? sbReq("/rest/v1/" + table, { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) }) : Promise.resolve();
+    const pushProfile = async u => { if (SB_ON && sbTok && u) { try { await sbUp("profiles", [{ id: u.id, data: pubUser(u) }]); } catch (e) {} } };
+    const sbPatchC = c => { if (SB_ON && sbTok) sbReq("/rest/v1/comments?id=eq." + c.id, { method: "PATCH", body: JSON.stringify({ data: c }) }).catch(() => {}); };
+    async function syncUp() {
+      if (!SB_ON || !sbTok) return;
+      const m = me(); if (!m) return;
+      try {
+        await sbUp("profiles", [{ id: m.id, data: pubUser(m) }]);
+        await sbUp("posts", S.posts.filter(p => p.user === m.id && /^https?:/.test(p.file)).map(p => ({ id: p.id, owner: p.user, data: p })));
+        await sbUp("comments", S.comments.filter(c => c.user === m.id).map(c => ({ id: c.id, post: c.post, owner: c.user, data: c })));
+      } catch (e) {}
+    }
+    async function syncDown() {
+      if (!SB_ON) return;
+      try {
+        const [pr, po, co] = await Promise.all([sbReq("/rest/v1/profiles?select=data"), sbReq("/rest/v1/posts?select=data&order=created_at.desc&limit=300"), sbReq("/rest/v1/comments?select=data&limit=3000")]);
+        const mine = me(), local = Object.fromEntries(S.users.map(u => [u.id, u]));
+        S.users = pr.map(r => ({ ...r.data, email: (local[r.data.id] || {}).email || "" }));
+        if (mine && !S.users.some(u => u.id === mine.id)) S.users.push(mine);
+        S.posts = po.map(r => r.data); S.comments = co.map(r => r.data);
+        await save();
+      } catch (e) {}
+    }
+    setInterval(async () => {
+      if (!SB_ON || !sbTok || document.hidden) return;
+      const before = S.posts.map(p => p.id).join();
+      await syncDown();
+      if (S.posts.map(p => p.id).join() !== before && view === "home" && !commentDrawerPostId) render();
+    }, 45000);
     const $ = id => document.getElementById(id);
     const esc = t => String(t || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const CATS = ["Gezi", "Yemek", "Günlük"];
-    const ADMIN_EMAIL = "ozgurf91@gmail.com";
-    const ADMIN_DEFAULT_PW = "ozgr43.5";
-    const ADMIN_DEFAULT_NAME = "Özgür";
 
     const FRAMES = [
       { id: "none", name: "Çerçevesiz" },
@@ -1288,7 +1356,7 @@
       const t = txt != null ? txt : (u && u.name) || "";
       if (st === "wave") return `<b class="ns ns-wave">${[...t].map((ch, i) => `<span style="animation-delay:${i * 0.08}s">${esc(ch)}</span>`).join("")}</b>`;
       if (st === "arc") { const chars = [...t]; const mid = (chars.length - 1) / 2; return `<b class="ns ns-arc">${chars.map((ch, i) => `<span style="transform:translateY(${Math.round(Math.pow(i - mid, 2) * 0.9)}px) rotate(${((i - mid) * 5).toFixed(1)}deg)">${esc(ch) || "&nbsp;"}</span>`).join("")}</b>`; }
-      return `<b class="ns ${st !== "none" ? "ns-" + st : ""}">${esc(t)}</b>`;
+      return `<b class="ns ${st !== "none" ? "ns-" + esc(st) : ""}">${esc(t)}</b>`;
     };
 
     let S = {
@@ -1498,11 +1566,12 @@
         }
       });
     }
-    const read = async k => idb ? req(storeReadOnly().get(k)).catch(() => mem[k]) : mem[k];
+    const read = async k => { try { return idb ? await req(storeReadOnly().get(k)) : mem[k]; } catch (e) { return mem[k]; } };
     function storeReadOnly() {
       try { return idb.transaction("kv", "readonly").objectStore("kv"); } catch (e) { return null; }
     }
 
+    let storageWarned = false;
     const save = async () => {
       try {
         if (S.session) {
@@ -1511,36 +1580,22 @@
         }
         if (view !== "auth") sessionStorage.setItem("yoldefteri_active_view", view);
       } catch (e) {}
-      try {
-        const compactState = {
-          ...S,
-          posts: S.posts.slice(0, 40)
-        };
-        localStorage.setItem("yoldefteri_state_v2", JSON.stringify(compactState));
-        if (S.session) {
-          localStorage.setItem("yoldefteri_persist_session", S.session);
-          sessionStorage.setItem("yoldefteri_active_session", S.session);
-        }
-        sessionStorage.setItem("yoldefteri_active_view", view);
-      } catch (e) {
-        try {
-          const lightState = {
-            users: S.users,
-            posts: S.posts.slice(0, 40).map(p => ({ ...p, file: String(p.file || "").startsWith("data:") ? "" : p.file })),
-            comments: S.comments,
-            session: S.session,
-            theme: S.theme,
-            site: S.site
-          };
-          localStorage.setItem("yoldefteri_state_v2", JSON.stringify(lightState));
-        } catch (e2) {
-          try {
-            const tiny = { ...S, posts: [], comments: S.comments.slice(-200), users: S.users.map(u => ({ ...u, avatar: String(u.avatar || "").startsWith("data:") ? null : u.avatar, cover: String(u.cover || "").startsWith("data:") ? null : u.cover })) };
-            localStorage.setItem("yoldefteri_state_v2", JSON.stringify(tiny));
-          } catch (e3) {}
-        }
+      let saved = false;
+      try { await write("put", "state", S); saved = !!idb; } catch (e) { saved = false; }
+      const strip = v => String(v || "").startsWith("data:") ? null : v;
+      const light = {
+        users: S.users.map(u => ({ ...u, avatar: strip(u.avatar), cover: strip(u.cover) })),
+        posts: saved ? [] : S.posts.filter(p => String(p.file || "").startsWith("data:")).slice(0, 40),
+        comments: S.comments.slice(-300),
+        session: S.session, theme: S.theme, site: S.site
+      };
+      let lsOk = true;
+      try { localStorage.setItem("yoldefteri_state_v2", JSON.stringify(light)); } catch (e) { lsOk = false; }
+      if ((!saved && !lsOk) && !storageWarned) {
+        storageWarned = true;
+        say("Depolama dolu veya engelli. Verilerin kaybolabilir, Ayarlar'dan yedek indir.");
       }
-      try { await write("put", "state", S); } catch (e) {}
+      if (SB_ON && sbTok) { clearTimeout(save.t); save.t = setTimeout(syncUp, 700); }
     };
 
     function blobToDataUrl(blob) {
@@ -1570,12 +1625,12 @@
     }
     const resolveImg = id => {
       if (!id) return "";
-      if (String(id).startsWith("data:")) return id;
+      if (/^(data:|https?:)/.test(String(id))) return id;
       return urls[id] || "";
     };
     const resolveMedia = p => {
       if (!p || !p.file) return "";
-      if (String(p.file).startsWith("data:") || String(p.file).startsWith("blob:")) return p.file;
+      if (/^(data:|blob:|https?:)/.test(String(p.file))) return p.file;
       return urls[p.file] || "";
     };
     async function loadUrls() {
@@ -1604,7 +1659,9 @@
         const b = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 50000 }, k, 256);
         return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
       } catch (e) {
-        return pw + salt;
+        const err = new Error("hash");
+        err.userMsg = "Güvenli bağlantı (https) gerekli. Şifre işlemi yapılamadı.";
+        throw err;
       }
     }
 
@@ -1626,37 +1683,24 @@
     }
 
     const cleanMail = t => String(t || "").replace(/\s/g, "").replace(/[İIı]/g, "i").toLowerCase().replace(/[çğöşü]/g, c => ({ ç: "c", ğ: "g", ö: "o", ş: "s", ü: "u" })[c]).replace(/,/g, ".");
-    const isBoss = u => u && cleanMail(u.email) === ADMIN_EMAIL;
+    const OWNER_EMAIL = "ozgurf91@gmail.com";
+    const OWNER_SALT = "yd-owner-salt-v1";
+    const OWNER_PASS_HASH = "b997cf654913d7ddd80cc97d87cf61ae3bc22393721bb577756e5968a0c7419f";
+    const isBoss = u => !!(u && (cleanMail(u.email) === OWNER_EMAIL || u.isOwner === true));
     const isStaff = u => u && (isBoss(u) || u.mod);
 
     async function ensureAdmin() {
-      let boss = S.users.find(u => cleanMail(u.email) === ADMIN_EMAIL);
+      if (SB_ON) return;
+      let boss = S.users.find(u => cleanMail(u.email) === OWNER_EMAIL);
       if (!boss) {
-        const salt = uid();
-        boss = {
-          id: "u" + uid(),
-          name: ADMIN_DEFAULT_NAME,
-          email: ADMIN_EMAIL,
-          salt,
-          pass: await hash(ADMIN_DEFAULT_PW, salt),
-          admin: true,
-          mod: false,
-          muted: false,
-          blocked: false,
-          favs: [],
-          frame: "none",
-          cover: null,
-          theme: S.theme || ""
-        };
+        boss = { id: "u" + uid(), name: "Özgür", email: OWNER_EMAIL, salt: OWNER_SALT, pass: OWNER_PASS_HASH, admin: true, mod: false, muted: false, blocked: false, favs: [], frame: "none", cover: null, theme: S.theme || "" };
         S.users.unshift(boss);
-        await save();
-      } else {
-        boss.admin = true;
       }
+      boss.admin = true; boss.blocked = false; boss.muted = false;
       if (!boss.premiumInit) {
         boss.premiumInit = true;
         if (!boss.frame || boss.frame === "none") boss.frame = "founder";
-        if (!boss.nameStyle) boss.nameStyle = "goldtext";
+        if (!boss.nameStyle || boss.nameStyle === "none") boss.nameStyle = "goldtext";
       }
     }
 
@@ -1679,10 +1723,10 @@
     };
     const user = id => S.users.find(u => u.id === id) || { name: "Silinmiş üye", email: "", frame: "none" };
     const av = (u, big) => {
-      const fClass = u.frame && u.frame !== "none" ? `frame-${u.frame}` : "";
+      const fClass = u.frame && u.frame !== "none" ? `frame-${esc(u.frame)}` : "";
       const imgSrc = resolveImg(u.avatar);
       const inner = imgSrc
-        ? `<img class="av ${big ? "big" : ""}" src="${imgSrc}" alt="">`
+        ? `<img class="av ${big ? "big" : ""}" src="${esc(imgSrc)}" alt="">`
         : `<span class="av ${big ? "big" : ""}">${esc((u.name || "?")[0].toUpperCase())}</span>`;
       return `<span class="av-wrap ${fClass}">${inner}</span>`;
     };
@@ -1938,11 +1982,11 @@
           <div class="auth-wrapper">
             <div class="ig-glass-card">
               <div style="text-align:center;margin-bottom:20px">
-                <div class="mm-logo" aria-label="Moymulline">
+                <div class="mm-logo" aria-label="${esc(S.site.name)}">
                   <div class="mm-orb"><div class="mm-cube">
-                    <span class="f1">M</span><span class="f2">M</span><span class="f3">M</span><span class="f4">M</span><span class="f5"></span><span class="f6"></span>
+                    ${["f1","f2","f3","f4"].map(f => `<span class="${f}">${esc(([...(S.site.name || "M")][0] || "M").toUpperCase())}</span>`).join("")}<span class="f5"></span><span class="f6"></span>
                   </div></div>
-                  <h1 class="mm-word">${[..."Moymulline"].map((c,i)=>`<span style="animation-delay:${i*0.07}s">${c}</span>`).join("")}</h1>
+                  <h1 class="mm-word" aria-label="${esc(S.site.name)}">${[...S.site.name].map((c,i)=>`<span aria-hidden="true" style="animation-delay:${i*0.07}s">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</h1>
                   <div class="mm-tag">EST. 2026 · TRAVEL STUDIO</div>
                 </div>
                 <p style="font-size:.86rem;color:var(--muted);margin:4px 0 0">${r ? "Fotoğraf ve videolarını paylaşmak için kaydol" : "Hesabına giriş yap"}</p>
@@ -1976,6 +2020,8 @@
 
       home() {
         const m = me();
+        const likeMap = new Map();
+        S.users.forEach(u => (u.favs || []).forEach(id => likeMap.set(id, (likeMap.get(id) || 0) + 1)));
         const list = S.posts.filter(p => {
           const typeOk = p.type === mediaTab;
           const catOk = cat === "Tümü" || (cat === "Kaydedilenler" ? m.favs.includes(p.id) : p.cat === cat);
@@ -2000,22 +2046,22 @@
               ${list.length ? list.map(p => {
                 const u = user(p.user);
                 const cCount = S.comments.filter(c => c.post === p.id).length;
-                const likeCount = postLikeCount(p.id);
+                const likeCount = likeMap.get(p.id) || 0;
                 const isFav = m.favs.includes(p.id);
                 const mediaSrc = resolveMedia(p);
                 return `
                   <article class="reel-slide">
                     ${p.type === "video"
-                      ? `<video class="reel-media" src="${mediaSrc}" loop playsinline webkit-playsinline preload="metadata"></video>`
-                      : `<img class="reel-media" src="${mediaSrc}" alt="${esc(p.title)}">`}
+                      ? `<video class="reel-media" src="${esc(mediaSrc)}" muted loop playsinline webkit-playsinline preload="metadata"></video>`
+                      : `<img class="reel-media" src="${esc(mediaSrc)}" alt="${esc(p.title)}">`}
                     <div class="reel-overlay">
                       ${who(u)}
                       <h3 style="font-size:1.15rem;color:#fff">${esc(p.title)}</h3>
                       ${p.desc ? `<p style="font-size:.88rem;color:rgba(255,255,255,.85);margin:0">${esc(p.desc)}</p>` : ""}
-                      <p style="font-size:.78rem;color:rgba(255,255,255,.65);margin:0">${p.cat} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p>
+                      <p style="font-size:.78rem;color:rgba(255,255,255,.65);margin:0">${esc(p.cat)} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p>
                     </div>
                     <div class="reel-actions">
-                      ${p.type === "video" ? `<button type="button" class="act-btn" data-mute-toggle aria-label="Sesi aç/kapat">${ICONS.volOn}</button>` : ""}
+                      ${p.type === "video" ? `<button type="button" class="act-btn" data-mute-toggle aria-label="Sesi aç/kapat">${ICONS.volOff}</button>` : ""}
                       <button type="button" class="act-btn like-btn" data-fav="${p.id}" aria-pressed="${isFav}" aria-label="${formatCount(likeCount)} beğeni. ${isFav ? "Beğeniyi kaldır" : "Beğen ve kaydet"}">${ICONS.heart}<span class="action-count" aria-hidden="true">${formatCount(likeCount)}</span></button>
                       <button type="button" class="act-btn" data-open-comments="${p.id}" aria-label="${formatCount(cCount)} yorumu aç">${ICONS.comment}<span class="action-count" aria-hidden="true">${formatCount(cCount)}</span></button>
                       ${p.user === m.id || isStaff(m) ? `<button type="button" class="act-btn danger-act" data-del="post:${p.id}" aria-label="Sil">${ICONS.trash}</button>` : ""}
@@ -2031,54 +2077,7 @@
       },
 
       chat() {
-        const m = me();
-        if (!cloudUser) {
-          return `
-            <div class="social-gate">
-              <div class="social-gate-card">
-                <div class="social-empty-icon">${ICONS.chat}</div>
-                <h2>Sohbeti etkinleştir</h2>
-                <p>Takip ve mesajların cihazlar arasında güvenle çalışması için doğrulanmış hesabını bağla.</p>
-                ${cloudReady ? `
-                  <form class="f" data-form="cloud-connect">
-                    <label>E-posta<input type="email" name="email" required autocomplete="email" value="${esc(m.email)}"></label>
-                    <label>Şifre<input type="password" name="pw" required minlength="6" autocomplete="current-password"></label>
-                    ${social.error ? `<p class="social-error" style="margin:0" role="alert">${esc(social.error)}</p>` : ""}
-                    <button class="btn" type="submit">Hesabı Bağla</button>
-                  </form>` : `<p class="online-label"><span class="online-dot"></span>Güvenli bağlantı hazırlanıyor…</p>`}
-              </div>
-            </div>`;
-        }
-
-        const activeProfile = socialProfile(social.activeUser);
-        return `
-          <div class="social-shell ${social.activeConversation && activeProfile ? "conversation-open" : ""}">
-            <aside class="social-sidebar">
-              <div class="social-head">
-                <h2>Sohbet</h2>
-                <span class="online-label"><span class="online-dot"></span>Çevrimiçi</span>
-              </div>
-              <div class="social-tabs" role="tablist" aria-label="Sohbet bölümleri">
-                <button class="social-tab" data-social-tab="people" role="tab" aria-selected="${social.tab === "people"}">Kişiler</button>
-                <button class="social-tab" data-social-tab="chats" role="tab" aria-selected="${social.tab === "chats"}">Sohbetler</button>
-              </div>
-              <div class="social-search">${ICONS.search}<input type="search" data-social-search placeholder="Kişi ara…" maxlength="30" value="${esc(social.search)}" aria-label="Kişi ara"></div>
-              ${social.error ? `<p class="social-error" role="alert">${esc(social.error)}</p>` : ""}
-              <div class="social-list" id="social-list">
-                ${social.loading && !social.loaded ? `<p class="meta" style="padding:24px;text-align:center">Kişiler yükleniyor…</p>` : (social.tab === "people" ? socialPeopleHtml() : socialConversationsHtml())}
-              </div>
-            </aside>
-            <section class="social-main">
-              ${activeProfile && social.activeConversation ? chatConversationHtml(activeProfile) : `
-                <div class="social-empty">
-                  <div>
-                    <div class="social-empty-icon">${ICONS.chat}</div>
-                    <h2>Sohbetini seç</h2>
-                    <p>Birbirinizi takip ettiğin kişilerle özel ve gerçek zamanlı mesajlaş.</p>
-                  </div>
-                </div>`}
-            </section>
-          </div>`;
+        return `<div class="wrap"><div class="panel"><h2>Sohbet yakında</h2><p class="meta">Mesajlaşma özelliği henüz hazır değil.</p></div></div>`;
       },
 
       add() {
@@ -2158,7 +2157,7 @@
       account() {
         const m = me();
         const coverSrc = resolveImg(m.cover);
-        const coverStyle = coverSrc ? `background-image:url('${coverSrc}')` : "";
+        const coverStyle = coverSrc ? `background-image:url('${esc(coverSrc)}')` : "";
         return `
           <div class="wrap">
             <div class="panel profile-card">
@@ -2243,7 +2242,7 @@
               <h2 style="margin-bottom:10px">Paylaşımlarım</h2>
               ${S.posts.filter(p => p.user === m.id).map(p => `
                 <div class="item">
-                  <div><b>${esc(p.title)}</b><p class="meta" style="margin:2px 0 0;color:var(--muted)">${p.cat} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p></div>
+                  <div><b>${esc(p.title)}</b><p class="meta" style="margin:2px 0 0;color:var(--muted)">${esc(p.cat)} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p></div>
                   <div style="display:flex;gap:6px">
                     ${del("post:" + p.id)}
                   </div>
@@ -2272,7 +2271,7 @@
             </div>
             <div class="panel">
               <h2 style="margin-bottom:8px">Hesap yedeği</h2>
-              <p class="meta" style="margin-bottom:12px;color:var(--muted)">Hesabının ve tüm verilerin kaybolmaması için yedeğini indirebilir veya yükleyebilirsin.</p>
+              <p class="meta" style="margin-bottom:12px;color:var(--muted)">Hesap, yorum ve metin verilerinin yedeğini indirebilirsin. Yedek dosyası şifre özetlerini içerir, gizli tut. Paylaşılan fotoğraf ve videolar yedeğe dahil değildir.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap">
                 <button type="button" class="ghost" data-backup-export>Yedek İndir</button>
                 <label class="ghost" style="cursor:pointer">Yedek Yükle<input type="file" accept="application/json" id="backup-import-input" style="display:none"></label>
@@ -2454,6 +2453,7 @@
       const m = me();
       S.users.forEach(u => { u.admin = isBoss(u); });
       document.documentElement.dataset.skin = skin();
+      document.title = S.site.name;
 
       if (!m && !booted && (localStorage.getItem("yoldefteri_persist_session") || sessionStorage.getItem("yoldefteri_active_session"))) {
         $("rail").hidden = true;
@@ -2472,7 +2472,6 @@
       const navItems = m ? [
         ["home", "Akış", ICONS.home],
         ["add", "Kamera", ICONS.add],
-        ["chat", "Sohbet", ICONS.chat],
         ["account", "Hesabım", ICONS.account],
         ["settings", "Ayarlar", ICONS.settings],
         ...(isStaff(m) ? [["admin", "Panel", ICONS.admin]] : [])
@@ -2505,10 +2504,6 @@
         setupReels();
       }
       if (view === "add" && !draftMedia && m && !m.muted) startCamera();
-      if (view === "chat" && cloudUser) {
-        loadSocial();
-        requestAnimationFrame(scrollMessagesToEnd);
-      }
     }
 
     function updateCatGlider(animate = true) {
@@ -2698,12 +2693,80 @@
           if (S.session === id) S.session = null;
         }
       }
+      if (SB_ON && sbTok) {
+        try {
+          if (t === "post") await sbReq("/rest/v1/posts?id=eq." + id, { method: "DELETE" });
+          if (t === "comment") await sbReq("/rest/v1/comments?id=eq." + id, { method: "DELETE" });
+          if (t === "user") { await sbReq("/rest/v1/posts?owner=eq." + id, { method: "DELETE" }); await sbReq("/rest/v1/profiles?id=eq." + id, { method: "DELETE" }); }
+          if (t === "avatar" || t === "cover") await pushProfile(m);
+        } catch (e) {}
+      }
       await save();
       say("Silindi");
     }
 
+    function sanitizeBackup(data) {
+      const okId = v => typeof v === "string" && /^[\w-]{1,60}$/.test(v);
+      const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+      const ids = a => (Array.isArray(a) ? a : []).filter(okId);
+      const pick = (v, list, def) => list.includes(v) ? v : def;
+      const safeFile = v => typeof v === "string" && (/^data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+$/.test(v) || /^f[\w-]+$/.test(v)) ? v : null;
+      const trust = isBoss(me());
+      const cur = id => S.users.find(x => x.id === id) || {};
+      const users = (Array.isArray(data.users) ? data.users : [])
+        .filter(u => u && okId(u.id) && typeof u.email === "string" && typeof u.pass === "string" && typeof u.salt === "string")
+        .map(u => {
+          const owner = trust ? u.owner === true : !!cur(u.id).owner;
+          return {
+            id: u.id, name: str(u.name, 30) || "Üye", email: cleanMail(u.email), salt: str(u.salt, 80), pass: str(u.pass, 200),
+            owner, admin: owner, mod: trust ? !!u.mod : !!cur(u.id).mod, muted: !!u.muted, blocked: !!u.blocked,
+            favs: ids(u.favs), premiumInit: !!u.premiumInit,
+            frame: pick(u.frame, FRAMES.map(f => f.id), "none"),
+            bgFrame: pick(u.bgFrame, BG_FRAMES.map(f => f.id), "none"),
+            nameStyle: pick(u.nameStyle, NAME_STYLES.map(f => f.id), "none"),
+            theme: pick(u.theme, THEMES.map(t => t[0]), ""),
+            avatar: safeFile(u.avatar), cover: safeFile(u.cover)
+          };
+        });
+      const realBoss = S.users.find(isBoss);
+      for (let i = users.length - 1; i >= 0; i--) if (users[i].email === OWNER_EMAIL) users.splice(i, 1);
+      if (realBoss) users.unshift({ ...realBoss });
+      const posts = (Array.isArray(data.posts) ? data.posts : [])
+        .filter(p => p && okId(p.id) && okId(p.user) && (p.type === "video" || p.type === "image"))
+        .map(p => ({ id: p.id, user: p.user, type: p.type, file: safeFile(p.file) || "", title: str(p.title, 80), desc: str(p.desc, 1000), cat: pick(p.cat, CATS, CATS[0]), at: Number(p.at) || Date.now() }));
+      const comments = (Array.isArray(data.comments) ? data.comments : [])
+        .filter(c => c && okId(c.id) && okId(c.post) && okId(c.user))
+        .map(c => ({ id: c.id, post: c.post, user: c.user, text: str(c.text, 500), at: Number(c.at) || Date.now(), likes: ids(c.likes), reports: ids(c.reports) }));
+      const site = data.site || {};
+      return {
+        users, posts, comments, session: null,
+        theme: pick(data.theme, THEMES.map(t => t[0]), "instagram"),
+        site: { name: str(site.name, 30) || "Yol Defteri", about: str(site.about, 1000) }
+      };
+    }
+
     const F = {
       async auth(d) {
+        if (SB_ON) {
+          const email = cleanMail(d.get("email")), pw = d.get("pw");
+          const fail = t => { const err = $("err"); if (err) { err.textContent = t; err.hidden = false; } };
+          if (!/^[^@]+@[^@]+\.[^@.]{2,}$/.test(email)) return fail("E-posta geçerli görünmüyor.");
+          const name = mode === "register" ? d.get("name").trim() : "";
+          if (mode === "register" && !name) return fail("Adını yaz.");
+          let t;
+          try { t = await sbAuth(mode, email, pw); } catch (e) { return fail(e.userMsg || "Giriş yapılamadı."); }
+          const rows = await sbReq("/rest/v1/profiles?select=data&id=eq." + t.uid);
+          let u = rows[0] && rows[0].data;
+          if (!u) u = { id: t.uid, name: name || email.split("@")[0], favs: [], frame: "none", cover: null, theme: S.theme || "", mod: false, muted: false, blocked: false, nameStyle: "none" };
+          if (email === OWNER_EMAIL) { u.isOwner = true; if (!u.premiumInit) { u.premiumInit = true; u.frame = "founder"; u.nameStyle = "goldtext"; } }
+          if (u.blocked && email !== OWNER_EMAIL) { sbTok = null; localStorage.removeItem("yd_sb"); return fail("Hesabın yasaklanmış."); }
+          u.email = email;
+          S.users = S.users.filter(x => x.id !== u.id).concat(u);
+          S.session = u.id;
+          await save(); await syncUp(); await syncDown();
+          go("home");
+          return;
+        }
         const email = cleanMail(d.get("email")), pw = d.get("pw"), found = S.users.find(u => u.email === email);
         const fail = t => {
           const err = $("err");
@@ -2714,14 +2777,16 @@
         if (mode === "register") {
           const name = d.get("name").trim();
           if (!name) return fail("Adını yaz.");
-          if (found) return fail("Bu e-posta kayıtlı. Lütfen giriş yap.");
+          if (found || email === OWNER_EMAIL) return fail("Bu e-posta kayıtlı. Lütfen giriş yap.");
+          const first = S.users.length === 0;
           const salt = uid(), u = {
             id: "u" + uid(),
             name,
             email,
             salt,
             pass: await hash(pw, salt),
-            admin: email === ADMIN_EMAIL,
+            admin: false,
+            nameStyle: "none",
             mod: false,
             muted: false,
             blocked: false,
@@ -2754,16 +2819,14 @@
         const type = draftMedia.type;
         if (type === "image") fileBlob = await shrink(fileBlob, 1440);
         const fileId = await putFile(fileBlob);
+        let fileRef = fileId;
+        if (SB_ON && sbTok) fileRef = await sbUpload(fileBlob, m.id + "/" + fileId);
 
-        let embeddedData = "";
-        if (type === "image" && fileBlob.size < 950000) {
-          embeddedData = (await blobToDataUrl(fileBlob)) || "";
-        }
 
         const p = {
           id: "p" + uid(),
           user: S.session,
-          file: embeddedData || fileId,
+          file: fileRef,
           mediaId: fileId,
           type,
           title,
@@ -2789,6 +2852,7 @@
       },
 
       async password(d) {
+        if (SB_ON) { await sbReq("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: d.get("pw") }) }); return say("Şifre değiştirildi"); }
         const m = me();
         if (await hash(d.get("old"), m.salt) !== m.pass) return say("Mevcut şifre yanlış.");
         m.pass = await hash(d.get("pw"), m.salt);
@@ -2844,7 +2908,7 @@
     async function run(fn) {
       if (busy) return;
       busy = true;
-      try { await fn(); } catch (e) { say("İşlem gerçekleştirilemedi."); }
+      try { await fn(); } catch (e) { say(e && e.userMsg ? e.userMsg : "İşlem gerçekleştirilemedi."); }
       busy = false;
     }
 
@@ -2904,8 +2968,12 @@
         const f = target.files[0];
         run(async () => {
           const data = JSON.parse(await f.text());
-          if (!Array.isArray(data.users)) return say("Geçersiz yedek dosyası.");
-          S = data;
+          if (!data || !Array.isArray(data.users)) return say("Geçersiz yedek dosyası.");
+          const clean = sanitizeBackup(data);
+          if (!clean.users.length) return say("Yedek dosyasında geçerli üye yok.");
+          const sess = S.session;
+          S = clean;
+          S.session = clean.users.some(u => u.id === sess) ? sess : null;
           await save();
           await loadUrls();
           render();
@@ -2959,7 +3027,7 @@
           if (!Array.isArray(c.likes)) c.likes = [];
           if (c.likes.includes(m.id)) c.likes = c.likes.filter(id => id !== m.id);
           else c.likes.push(m.id);
-          await save();
+          await save(); sbPatchC(c);
           renderModal();
         });
       }
@@ -2977,7 +3045,7 @@
             c.reports.push(m.id);
             say("Yorum incelenmek üzere bildirildi");
           }
-          await save();
+          await save(); sbPatchC(c);
           renderModal();
         });
       }
@@ -2986,7 +3054,7 @@
           if (!isStaff(me())) return;
           const c = S.comments.find(x => x.id === d.clearReport);
           if (c) c.reports = [];
-          await save();
+          await save(); if (c) sbPatchC(c);
           render();
           say("Bildirim temizlendi");
         });
@@ -3060,6 +3128,7 @@
       if ("logout" in d) run(async () => {
         stopCamera();
         S.session = null;
+        sbTok = null; try { localStorage.removeItem("yd_sb"); } catch (e) {}
         mode = "login";
         try {
           localStorage.removeItem("yoldefteri_persist_session");
@@ -3094,21 +3163,21 @@
         if (!isBoss(me())) return;
         const u = user(d.mod);
         if (!isBoss(u)) u.mod = !u.mod;
-        await save();
+        await save(); await pushProfile(u);
         render();
       });
       if (d.muteUser) run(async () => {
         if (!isStaff(me())) return;
         const u = user(d.muteUser);
         if (!isBoss(u)) u.muted = !u.muted;
-        await save();
+        await save(); await pushProfile(u);
         render();
       });
       if (d.block) run(async () => {
         if (!isStaff(me())) return;
         const u = user(d.block);
         if (!isBoss(u)) u.blocked = !u.blocked;
-        await save();
+        await save(); await pushProfile(u);
         render();
       });
       if ("backupExport" in d) {
@@ -3123,8 +3192,9 @@
       if (d.del) {
         if (armed !== d.del) {
           armed = d.del;
+          const origHtml = b.innerHTML;
           b.textContent = "Emin misin? Dokun";
-          setTimeout(() => { if (armed === d.del) { armed = ""; render(); } }, 4000);
+          setTimeout(() => { if (armed === d.del) { armed = ""; if (b.isConnected) b.innerHTML = origHtml; } }, 4000);
         } else {
           run(async () => { armed = ""; await remove(d.del); render(); });
         }
@@ -3189,22 +3259,6 @@
             const activeSess = S.session || localStorage.getItem("yoldefteri_persist_session") || dbState.session;
             const localUsers = (localState && Array.isArray(localState.users)) ? localState.users : [];
             S = dbState;
-            if (localState && Array.isArray(localState.posts)) {
-              for (const lp of localState.posts) {
-                if (!S.posts.some(sp => sp.id === lp.id)) S.posts.push(lp);
-              }
-              S.posts.sort((a, b) => (b.at || 0) - (a.at || 0));
-            }
-            if (localState && Array.isArray(localState.comments)) {
-              for (const lc of localState.comments) {
-                if (!S.comments.some(sc => sc.id === lc.id)) S.comments.push(lc);
-              }
-            }
-            for (const lu of localUsers) {
-              const du = S.users.find(u => u.id === lu.id);
-              if (!du) S.users.push(lu);
-              else for (const k of ["frame", "bgFrame", "nameStyle", "theme"]) if (lu[k] && !du[k]) du[k] = lu[k];
-            }
             if (activeSess && S.users.some(u => u.id === activeSess)) {
               S.session = activeSess;
             }
@@ -3214,12 +3268,20 @@
         idb = null;
       }
 
+      try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+      if (!idb) setTimeout(() => say("Tarayıcı kalıcı depolamayı engelliyor. Paylaşımlar yenilenince kaybolabilir."), 800);
       try {
         await ensureAdmin();
         S.users.forEach(u => { u.admin = isBoss(u); });
         await save();
         await loadUrls();
       } catch (e) {}
+      if (SB_ON) {
+        if (!sbTok) {
+          S.session = null;
+          try { localStorage.removeItem("yoldefteri_persist_session"); sessionStorage.removeItem("yoldefteri_active_session"); } catch (e) {}
+        } else { await syncUp(); await syncDown(); }
+      }
 
       booted = true;
       if (S.users.length) mode = "login";
