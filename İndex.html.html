@@ -1,0 +1,3235 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yol Defteri Vlog</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: rgba(20, 20, 22, 0.82);
+      --fg: #ffffff;
+      --muted: #a8a8a8;
+      --line: rgba(255, 255, 255, 0.14);
+      --accent: #ffffff;
+      --on: #000000;
+      --on-sun: #000000;
+      --sun: #ffffff;
+      --danger: #ff4d5e;
+      --head: "Bricolage Grotesque", system-ui, sans-serif;
+      --body: "DM Sans", -apple-system, Roboto, sans-serif;
+      --rail-w: 68px;
+    }
+
+    @media (min-width: 760px) {
+      :root { --rail-w: 195px; }
+    }
+
+    :root[data-skin="instagram"] { --bg: #000000; --card: rgba(18, 18, 20, 0.72); --fg: #ffffff; --muted: #a8a8a8; --line: rgba(255, 255, 255, 0.16); --accent: #ffffff; --on: #000000; --sun: #ffffff; color-scheme: dark; }
+    :root[data-skin="acik"] { --bg: #f5f5f7; --card: rgba(255, 255, 255, 0.78); --fg: #0a0a0c; --muted: #55555e; --line: rgba(0, 0, 0, 0.14); --accent: #000000; --on: #ffffff; --sun: #000000; color-scheme: light; }
+    :root[data-skin="kirmizi"] { --bg: #fff5f5; --card: #ffffff; --fg: #2a0e10; --muted: #7a5155; --line: #f0cfd1; --accent: #c8102e; --on: #ffffff; --sun: #ffd166; color-scheme: light; }
+    :root[data-skin="mavi"] { --bg: #05070d; --card: rgba(15, 21, 36, 0.88); --fg: #eaf0ff; --muted: #9aa8c7; --line: #233050; --accent: #4d8dff; --on: #04102b; --sun: #7fd4ff; color-scheme: dark; }
+    :root[data-skin="tropik"] { --bg: #fdf8e8; --card: #ffffff; --fg: #0c3b33; --muted: #4c6e66; --line: #cfe5d8; --accent: #007a68; --on: #ffffff; --sun: #ffb703; color-scheme: light; }
+    :root[data-skin="gunbatimi"] { --bg: #23102b; --card: rgba(52, 26, 63, 0.88); --fg: #fff0e8; --muted: #d4aec4; --line: #57316a; --accent: #ff8a5c; --on: #2b0d12; --sun: #ffd166; color-scheme: dark; }
+    :root[data-skin="orman"] { --bg: #0e1a12; --card: rgba(23, 40, 28, 0.88); --fg: #ecf5e8; --muted: #a3bda4; --line: #2c4a33; --accent: #8fd16a; --on: #0d1f0a; --sun: #f2c14e; color-scheme: dark; }
+    :root[data-skin="pembe"] { --bg: #fff0f6; --card: #ffffff; --fg: #3a1028; --muted: #80506a; --line: #f6cade; --accent: #b81d6a; --on: #ffffff; --sun: #ffc2dd; color-scheme: light; }
+    :root[data-skin="altin"] { --bg: #0c0b09; --card: rgba(26, 24, 19, 0.9); --fg: #f7f1e1; --muted: #bcb298; --line: #3a3427; --accent: #e0b441; --on: #1a1303; --sun: #f5d575; color-scheme: dark; }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.55 var(--body);
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-family: var(--head); line-height: 1.15; margin: 0; text-wrap: balance; }
+    h3, p { overflow-wrap: anywhere; }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+    input, textarea, select {
+      font: 16px var(--body);
+      color: inherit;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      width: 100%;
+      min-height: 48px;
+    }
+    label { display: grid; gap: 5px; font-weight: 500; }
+    form.f { display: grid; gap: 14px; }
+
+    #bg-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .auth-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 14px;
+    }
+
+    .ig-glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 28px 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    :root[data-skin="acik"] .ig-glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.1);
+    }
+    .ig-logo-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      border: 2px solid var(--fg);
+      display: grid;
+      place-items: center;
+      background: rgba(128, 128, 128, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .ig-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .ig-input-wrap svg {
+      position: absolute;
+      left: 14px;
+      width: 19px;
+      height: 19px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 1.9;
+      pointer-events: none;
+    }
+    .ig-input-wrap input {
+      padding-left: 42px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-height: 48px;
+    }
+    .bw-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 8px 6px 16px;
+      max-width: 400px;
+      width: 100%;
+    }
+    :root[data-skin="acik"] .bw-toggle-bar {
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .bw-switch-pills {
+      display: inline-flex;
+      background: rgba(128, 128, 128, 0.15);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .bw-pill {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: all .2s ease;
+    }
+    .bw-pill[aria-pressed="true"] {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      max-width: 680px;
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.32);
+    }
+
+    .side-rail {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: calc(var(--rail-w) + env(safe-area-inset-left, 0px));
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 8px calc(16px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 40;
+    }
+    :root[data-skin="acik"] .side-rail,
+    :root[data-skin="kirmizi"] .side-rail,
+    :root[data-skin="tropik"] .side-rail,
+    :root[data-skin="pembe"] .side-rail {
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .mm-logo { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .mm-orb { width: 54px; height: 54px; margin: 14px 0 8px; perspective: 400px; filter: drop-shadow(0 6px 16px rgba(212,175,55,.45)); }
+    .mm-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: mmSpin 7s cubic-bezier(.6,.05,.3,1) infinite; }
+    .mm-cube span { position: absolute; inset: 0; display: grid; place-items: center; font: 800 26px/1 var(--head); color: #1a1303; border-radius: 12px; background: linear-gradient(135deg,#fff3a1,#d4af37 50%,#8a6d1d); border: 1px solid rgba(255,255,255,.5); backface-visibility: hidden; }
+    .mm-cube .f1 { transform: translateZ(27px); } .mm-cube .f2 { transform: rotateY(90deg) translateZ(27px); }
+    .mm-cube .f3 { transform: rotateY(180deg) translateZ(27px); } .mm-cube .f4 { transform: rotateY(-90deg) translateZ(27px); }
+    .mm-cube .f5 { transform: rotateX(90deg) translateZ(27px); } .mm-cube .f6 { transform: rotateX(-90deg) translateZ(27px); }
+    @keyframes mmSpin { 0% { transform: rotateX(-18deg) rotateY(0); } 50% { transform: rotateX(18deg) rotateY(180deg); } 100% { transform: rotateX(-18deg) rotateY(360deg); } }
+    .mm-word { margin: 4px 0 0; font: 800 1.7rem/1 var(--head); letter-spacing: .02em; }
+    .mm-word span { display: inline-block; background: linear-gradient(100deg,var(--fg) 30%,#ffe9a8 45%,#d4af37 50%,var(--fg) 65%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mmRise .7s cubic-bezier(.2,.9,.3,1.3) both, mmShine 4s linear 1s infinite; }
+    @keyframes mmRise { from { opacity: 0; transform: translateY(14px) rotateX(70deg); } to { opacity: 1; transform: none; } }
+    @keyframes mmShine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+    .mm-tag { font-size: .6rem; letter-spacing: .32em; color: var(--muted); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .mm-cube, .mm-word span { animation: none; } }
+    .rail-logo {
+      font: 800 1.15rem var(--head);
+      padding: 8px 6px 14px;
+      text-align: center;
+    }
+    .rail-logo span { color: var(--accent); opacity: 0.85; }
+    .rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: transparent;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 6px;
+      min-height: 50px;
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background .2s, color .2s, transform .15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rail-btn:active { transform: scale(0.93); }
+    .rail-btn[aria-current="page"] {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--fg);
+      font-weight: 700;
+    }
+    :root[data-skin="acik"] .rail-btn[aria-current="page"],
+    :root[data-skin="kirmizi"] .rail-btn[aria-current="page"],
+    :root[data-skin="tropik"] .rail-btn[aria-current="page"],
+    :root[data-skin="pembe"] .rail-btn[aria-current="page"] {
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .ico {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .rail-btn[aria-current="page"] .ico { stroke-width: 2.3; }
+    @media (min-width: 760px) {
+      .rail-logo { text-align: left; padding-left: 12px; font-size: 1.3rem; }
+      .rail-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 13px;
+        padding: 12px 14px;
+        font-size: .95rem;
+      }
+    }
+
+    .app-shell { min-height: 100dvh; position: relative; z-index: 1; }
+    .app-shell.with-rail { padding-left: calc(var(--rail-w) + env(safe-area-inset-left, 0px)); }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 60px 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: var(--on);
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      min-height: 46px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .2s;
+    }
+    .btn:active { transform: scale(0.93); }
+    .ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(128, 128, 128, 0.14);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s;
+    }
+    .ghost:active { transform: scale(0.93); }
+    .ghost.danger { color: var(--danger); border-color: rgba(255, 77, 94, 0.4); }
+
+    .reels-view {
+      position: relative;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+    }
+    .top-media-bar {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      z-index: 25;
+      width: min(520px, calc(100% - 24px));
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 22px;
+      background: rgba(8, 8, 10, .68);
+      backdrop-filter: blur(22px) saturate(1.25);
+      -webkit-backdrop-filter: blur(22px) saturate(1.25);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .08);
+      transform: translateX(-50%);
+      pointer-events: auto;
+      animation: controlDeckIn .6s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .media-tabs {
+      display: flex;
+      position: relative;
+      width: 100%;
+      isolation: isolate;
+    }
+    .media-tab {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: none;
+      border: 0;
+      border-radius: 15px;
+      color: rgba(255, 255, 255, .68);
+      font-weight: 700;
+      font-size: .88rem;
+      letter-spacing: .01em;
+      padding: 8px 12px;
+      min-height: 40px;
+      transition: color .3s ease, transform .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .media-tab .ico { width: 17px; height: 17px; }
+    .media-tab:active { transform: scale(.96); }
+    .media-tab[aria-selected="true"] { color: var(--on); }
+    .tab-line {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      border-radius: 15px;
+      background: var(--accent);
+      box-shadow: 0 5px 18px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .24);
+      transition: transform .46s cubic-bezier(.22, 1, .36, 1);
+    }
+    .media-tabs[data-active="image"] .tab-line { transform: translateX(100%); }
+
+    .cat-pills {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      padding: 6px 0 0;
+      scroll-behavior: smooth;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      position: relative;
+      z-index: 2;
+      flex: 1 0 auto;
+      background: transparent;
+      color: rgba(255, 255, 255, .7);
+      border: 0;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: .76rem;
+      font-weight: 600;
+      min-height: 32px;
+      white-space: nowrap;
+      transition: color .28s ease, transform .22s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .cat-pill:active { transform: scale(.94); }
+    .cat-pill[aria-pressed="true"] { color: var(--on); font-weight: 800; }
+    .cat-glider {
+      position: absolute;
+      z-index: 1;
+      top: 6px;
+      bottom: 0;
+      left: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+      transition: transform .46s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1);
+    }
+    @keyframes controlDeckIn {
+      from { opacity: 0; transform: translate(-50%, -16px) scale(.96); filter: blur(8px); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); filter: blur(0); }
+    }
+    @media (max-width: 420px) {
+      .top-media-bar { top: calc(8px + env(safe-area-inset-top, 0px)); width: calc(100% - 16px); }
+      .media-tab { font-size: .82rem; padding-inline: 8px; }
+      .cat-pill { padding-inline: 10px; }
+    }
+
+    .reel-feed {
+      height: 100dvh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1), opacity .24s ease;
+      will-change: transform, opacity;
+    }
+    .reel-feed.slide-in-right { animation: reelSlideRight .34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reel-feed.slide-in-left { animation: reelSlideLeft .34s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes reelSlideRight {
+      from { opacity: 0.35; transform: translateX(36px) scale(0.98); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes reelSlideLeft {
+      from { opacity: 0.35; transform: translateX(-36px) scale(0.98); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .reel-feed::-webkit-scrollbar { display: none; }
+    .reel-slide {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080d0e;
+    }
+    .reel-media {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center;
+    }
+    .reel-slide.is-active .reel-media { animation: reelMediaFocus .72s cubic-bezier(.16, 1, .3, 1) both; }
+    .reel-slide.is-active .reel-overlay { animation: reelCopyIn .56s .08s cubic-bezier(.16, 1, .3, 1) both; }
+    .reel-slide.is-active .reel-actions { animation: reelActionsIn .58s .14s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes reelMediaFocus {
+      from { opacity: .45; transform: scale(1.045); filter: blur(8px); }
+      to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes reelCopyIn {
+      from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes reelActionsIn {
+      from { opacity: 0; transform: translateX(20px) scale(.94); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .reel-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 56px 76px calc(24px + env(safe-area-inset-bottom, 0px)) 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, .86), transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .reel-actions {
+      position: absolute;
+      right: 12px;
+      bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 15;
+    }
+    .act-btn {
+      width: 54px;
+      min-height: 54px;
+      padding: 7px 4px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      background: rgba(0, 0, 0, .58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+      transition: transform .24s cubic-bezier(.34, 1.56, .64, 1), background .25s, border-color .25s;
+    }
+    .act-btn:active { transform: scale(.88); }
+    .act-btn[aria-pressed="true"] {
+      background: var(--sun);
+      color: var(--on-sun);
+      border-color: var(--sun);
+      animation: popHeart .4s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .act-btn[aria-pressed="true"] .ico { fill: currentColor; }
+    .action-count {
+      display: block;
+      min-width: 28px;
+      color: currentColor;
+      font-size: .72rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: .01em;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .act-btn.count-pop .action-count { animation: countPop .42s cubic-bezier(.34, 1.56, .64, 1); }
+    @keyframes popHeart {
+      0% { transform: scale(.84); }
+      50% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    @keyframes countPop {
+      0% { opacity: .3; transform: translateY(6px) scale(.75); }
+      100% { opacity: 1; transform: none; }
+    }
+    .act-btn.danger-act {
+      min-height: 44px;
+      width: 44px;
+      align-self: center;
+      border-radius: 50%;
+      border-color: rgba(255, 77, 94, .55);
+      color: #ff6b79;
+    }
+
+    .cam-studio {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity .22s ease-out;
+    }
+    .cam-flash.active { opacity: 0.92; transition: none; }
+    .cam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0b0d10;
+    }
+    .cam-video.mirror { transform: scaleX(-1); }
+    .cam-top {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.68), transparent);
+    }
+    .cam-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: .86rem;
+      font-weight: 600;
+      transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cam-pill-btn:active { transform: scale(0.92); }
+    .rec-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 45, 85, 0.25);
+      border: 1px solid rgba(255, 45, 85, 0.6);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .84rem;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      background: #ff2d55;
+      border-radius: 50%;
+      animation: pulseRec 1s infinite;
+    }
+    @keyframes pulseRec {
+      0% { opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+    .cam-fallback-box {
+      position: relative;
+      z-index: 10;
+      margin: auto;
+      background: rgba(18, 20, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+    }
+    .cam-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .cam-modes {
+      display: flex;
+      gap: 16px;
+    }
+    .cam-mode-btn {
+      background: none;
+      border: 0;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 6px 12px;
+      border-bottom: 2.5px solid transparent;
+      transition: color .2s, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color .2s;
+    }
+    .cam-mode-btn:active { transform: scale(0.92); }
+    .cam-mode-btn[aria-pressed="true"] {
+      color: #fff;
+      border-bottom-color: var(--sun);
+      transform: scale(1.05);
+    }
+    .cam-controls-row {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+    }
+    .shutter-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      padding: 5px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shutter-ring:active { transform: scale(0.88); }
+    .shutter-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      transition: all .22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shutter-ring.video-mode .shutter-core { background: #ff2d55; }
+    .shutter-ring.recording .shutter-core {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #ff2d55;
+    }
+    .gallery-side-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 72px;
+      transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gallery-side-btn:active { transform: scale(0.92); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeInBackdrop .2s ease;
+    }
+    @keyframes fadeInBackdrop { from { opacity: 0; } to { opacity: 1; } }
+    .drawer-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 82vh;
+      background: var(--card);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -14px 44px rgba(0,0,0,0.55);
+      animation: slideUpSheet .3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .drawer-grabber {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line);
+      margin: 0 auto 10px;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .drawer-body {
+      overflow-y: auto;
+      max-height: 52vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+    .tiktok-comment {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid rgba(128, 128, 128, 0.12);
+    }
+    .tiktok-comment-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .tiktok-comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .c-mini-btn {
+      background: none;
+      border: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .c-mini-btn:hover { background: rgba(128,128,128,0.14); color: var(--fg); }
+    .c-mini-btn.reported { color: var(--danger); }
+    .c-like-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 46px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(128, 128, 128, .08);
+    }
+    .c-heart-btn {
+      width: 34px;
+      height: 32px;
+      background: transparent;
+      border: 0;
+      padding: 6px;
+      border-radius: 10px;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      transition: transform .24s cubic-bezier(.34, 1.56, .64, 1), color .2s, background .2s;
+    }
+    .c-heart-btn:active { transform: scale(.82); }
+    .c-heart-btn.liked {
+      color: #ff2d55;
+      background: rgba(255, 45, 85, .1);
+      animation: popHeart .36s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .c-heart-btn.liked svg { fill: currentColor; stroke: currentColor; }
+    .comment-like-count {
+      min-width: 28px;
+      color: var(--fg);
+      font-size: .75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .drawer-backdrop.drawer-refresh,
+    .drawer-backdrop.drawer-refresh .drawer-sheet { animation: none; }
+
+    .profile-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .profile-banner {
+      position: relative;
+      height: 165px;
+      width: 100%;
+      background: linear-gradient(135deg, #1b2735 0%, #090a0f 50%, #2b1055 100%);
+      background-size: cover;
+      background-position: center;
+    }
+    .banner-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 4;
+    }
+    .banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .profile-body {
+      padding: 0 20px 20px;
+      position: relative;
+    }
+    .profile-avatar-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: -48px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .av-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex: none;
+    }
+    .av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: none;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--on);
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+    }
+    .av.big { width: 92px; height: 92px; font-size: 2.1rem; border: 3px solid var(--card); }
+
+    .av-wrap.frame-gold {
+      padding: 3px;
+      background: linear-gradient(135deg, #ffd700, #ff8c00, #fff3a1, #d4af37);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.55);
+    }
+    .av-wrap.frame-neon {
+      padding: 3px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe, #f093fb, #f5576c);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+      animation: spinHue 4s linear infinite;
+    }
+    .av-wrap.frame-fire {
+      padding: 3px;
+      background: linear-gradient(45deg, #ff0844, #ffb199, #ff512f, #dd2476);
+      box-shadow: 0 0 15px rgba(255, 81, 47, 0.65);
+    }
+    .av-wrap.frame-emerald {
+      padding: 3px;
+      background: linear-gradient(135deg, #0ba360, #3cba92, #9be15d);
+      box-shadow: 0 0 14px rgba(11, 163, 96, 0.55);
+    }
+    .av-wrap.frame-royal {
+      padding: 3px;
+      background: linear-gradient(135deg, #7f00ff, #e100ff, #00d2ff);
+      box-shadow: 0 0 16px rgba(225, 0, 255, 0.6);
+      animation: spinHue 6s linear infinite;
+    }
+    .av-wrap.frame-aurora { padding: 3px; background: linear-gradient(135deg,#00ffa3,#03e1ff,#dc1fff); box-shadow: 0 0 16px rgba(3,225,255,.55); animation: spinHue 8s linear infinite; }
+    .av-wrap.frame-ocean { padding: 3px; background: linear-gradient(180deg,#a1c4fd,#0061ff,#60efff); box-shadow: 0 0 14px rgba(0,97,255,.5); }
+    .av-wrap.frame-sakura { padding: 3px; background: linear-gradient(135deg,#ffc3d8,#ff7eb3,#fff0f6); box-shadow: 0 0 14px rgba(255,126,179,.55); }
+    .av-wrap.frame-ice { padding: 3px; background: linear-gradient(135deg,#e0f7ff,#9be7ff,#ffffff,#7fd4ff); box-shadow: 0 0 16px rgba(155,231,255,.7); }
+    .av-wrap.frame-lava { padding: 3px; background: linear-gradient(90deg,#ff3d00,#ffb300,#ff3d00); background-size: 200% 100%; box-shadow: 0 0 16px rgba(255,61,0,.6); animation: slideBg 2.5s linear infinite; }
+    .av-wrap.frame-galaxy { padding: 3px; background: radial-gradient(circle at 30% 30%,#fff 0 2%,transparent 3%),linear-gradient(135deg,#0f0c29,#6a3093,#302b63,#ff00cc); box-shadow: 0 0 18px rgba(106,48,147,.7); }
+    .av-wrap.frame-dashed { padding: 3px; background: transparent; border: 2px dashed var(--accent); }
+    .av-wrap.frame-diamond { padding: 4px; background: conic-gradient(from 0deg,#e0f7ff,#b9f2ff,#ffffff,#a0e9ff,#d6c8ff,#e0f7ff); box-shadow: 0 0 22px rgba(185,242,255,.9), 0 0 4px #fff inset; animation: spinHue 5s linear infinite; position: relative; }
+    .av-wrap.frame-diamond::after { content: "💎"; position: absolute; top: -10px; right: -6px; font-size: 14px; z-index: 3; }
+    .av-wrap.frame-founder { padding: 4px; background: conic-gradient(#fff3a1,#d4af37,#8a6d1d,#ffd700,#fff3a1); box-shadow: 0 0 24px rgba(255,215,0,.85); position: relative; }
+    .av-wrap.frame-founder::after { content: "👑"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font-size: 16px; z-index: 3; }
+    .av-wrap.frame-holo { padding: 4px; background: linear-gradient(120deg,#ff9a9e,#fad0c4,#a1c4fd,#c2e9fb,#d4fc79,#ff9a9e); background-size: 300% 300%; box-shadow: 0 0 22px rgba(194,233,251,.8); animation: slideBg 3s ease infinite; }
+    @keyframes slideBg { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .frame-opt[disabled] { opacity: .45; cursor: not-allowed; }
+    .frame-opt .lock { font-size: .7rem; color: var(--muted); }
+    .badge-premium { background: linear-gradient(135deg,#fff3a1,#d4af37,#ffd700); color: #2a1d00; box-shadow: 0 0 10px rgba(255,215,0,.5); }
+    .ns { display: inline-block; }
+    .ns-gradient { background: linear-gradient(90deg,#ff8a5c,#ff3d77,#7b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .ns-neon { color: #fff; text-shadow: 0 0 4px #0ff, 0 0 10px #0ff, 0 0 18px #f0f; }
+    .ns-outline { color: transparent; -webkit-text-stroke: 1px var(--fg); }
+    .ns-retro { color: #ffd166; text-shadow: 2px 2px 0 #ef476f, 4px 4px 0 #118ab2; }
+    .ns-wave span, .ns-arc span { display: inline-block; white-space: pre; }
+    .ns-wave span { animation: waveY 1.4s ease-in-out infinite; }
+    @keyframes waveY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .ns-arc { padding-bottom: 8px; }
+    .ns-goldtext { background: linear-gradient(180deg,#fff3a1,#d4af37 55%,#8a6d1d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 4px rgba(255,215,0,.6)); }
+    .ns-rainbow { background: linear-gradient(90deg,#ff0040,#ff8a00,#ffe600,#2bd94a,#00b3ff,#8a2be2,#ff0040); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slideBg 4s linear infinite; }
+    .profile-banner.bg-dots { background-image: radial-gradient(rgba(255,255,255,.35) 1.5px, transparent 1.6px), linear-gradient(135deg,#355c7d,#6c5b7b); background-size: 14px 14px, cover; }
+    .profile-banner.bg-waves { background: repeating-radial-gradient(circle at 0 100%, #0061ff 0 10px, #60efff 10px 20px); }
+    .profile-banner.bg-sunset { background: linear-gradient(180deg,#ff7e5f,#feb47b 55%,#6a3093); }
+    .profile-banner.bg-grid { background-color: #0d6a74; background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px); background-size: 22px 22px; }
+    .profile-banner.bg-stars { background: radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 20%,#fff,transparent),linear-gradient(180deg,#0f0c29,#302b63); }
+    .profile-banner.bg-confetti { background: radial-gradient(circle at 10% 20%,#ff3d77 0 4px,transparent 5px),radial-gradient(circle at 60% 30%,#ffd166 0 4px,transparent 5px),radial-gradient(circle at 30% 70%,#06d6a0 0 4px,transparent 5px),radial-gradient(circle at 85% 75%,#118ab2 0 4px,transparent 5px),#fff6e5; background-size: 80px 80px; }
+    .profile-banner.bg-goldlux { background: radial-gradient(circle at 50% 0%, rgba(255,243,161,.6), transparent 60%), linear-gradient(135deg,#1a1303,#8a6d1d 45%,#d4af37 55%,#1a1303); box-shadow: inset 0 0 0 2px #d4af37; }
+    .profile-banner.bg-aurorabg { background: linear-gradient(120deg,#00ffa3,#03e1ff,#dc1fff,#00ffa3); background-size: 300% 300%; animation: slideBg 8s ease infinite; }
+    .bg-swatch { width: 100%; height: 34px; border-radius: 8px; display: block; }
+    @keyframes spinHue {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .frame-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--bg);
+      font-size: .82rem;
+      font-weight: 600;
+      transition: transform .15s, border-color .2s;
+    }
+    .frame-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+    .badge { background: var(--sun); color: #10262b; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+    .badge.mod { background: var(--accent); color: var(--on); }
+    .media { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; background: #000; }
+    .full { aspect-ratio: auto; max-height: 70vh; object-fit: contain; }
+    .item { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-block: 12px; }
+    .item > div { min-width: 0; flex: 1 1 180px; }
+    .stats { display: flex; gap: 28px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+    .stats b { font: 800 2rem var(--head); display: block; }
+
+    .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .sw { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); text-align: left; }
+    .sw i { width: 24px; height: 24px; border-radius: 50%; flex: none; border: 1px solid #8888; }
+    .sw[aria-pressed="true"] { border-color: var(--accent); font-weight: 700; }
+
+    .avatar-pick { position: relative; display: inline-block; cursor: pointer; }
+    .avatar-pick input { display: none; }
+    .avatar-cam {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on);
+      display: grid;
+      place-items: center;
+      font-size: .85rem;
+      border: 2px solid var(--card);
+      z-index: 6;
+    }
+
+    .auth-note {
+      margin: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(128, 128, 128, .1);
+      color: var(--fg);
+      font-size: .84rem;
+    }
+    .social-shell {
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .social-sidebar {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .social-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 14px;
+    }
+    .social-head h2 { font-size: 1.45rem; }
+    .online-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #46d98a;
+      box-shadow: 0 0 0 4px rgba(70, 217, 138, .12);
+      flex: none;
+    }
+    .online-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .75rem; }
+    .social-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 14px 12px; padding: 4px; border-radius: 14px; background: rgba(128, 128, 128, .12); }
+    .social-tab { min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 700; transition: background .25s, color .25s, transform .2s; }
+    .social-tab:active { transform: scale(.96); }
+    .social-tab[aria-selected="true"] { background: var(--accent); color: var(--on); box-shadow: 0 5px 16px rgba(0, 0, 0, .16); }
+    .social-search { margin: 0 14px 12px; position: relative; }
+    .social-search input { min-height: 42px; padding: 9px 13px 9px 38px; border-radius: 13px; background: rgba(128, 128, 128, .1); }
+    .social-search .ico { position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+    .social-list { flex: 1; overflow-y: auto; padding: 0 8px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .social-user {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 10px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: transparent;
+      text-align: left;
+      transition: background .22s, border-color .22s, transform .2s;
+      animation: socialRowIn .42s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .social-user:hover { background: rgba(128, 128, 128, .1); border-color: var(--line); }
+    .social-user:active { transform: scale(.98); }
+    .social-avatar { position: relative; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on); font-weight: 800; overflow: visible; flex: none; }
+    .social-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .social-avatar .online-dot { position: absolute; right: -1px; bottom: 1px; width: 11px; height: 11px; border: 2px solid var(--bg); box-shadow: none; }
+    .social-user-copy { min-width: 0; }
+    .social-user-copy b, .social-user-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .social-user-copy b { font-size: .9rem; }
+    .social-user-copy span { color: var(--muted); font-size: .73rem; margin-top: 2px; }
+    .social-counts { display: flex; gap: 9px; margin-top: 4px; color: var(--muted); font-size: .7rem; }
+    .follow-btn { min-height: 34px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--accent); color: var(--on); font-size: .74rem; font-weight: 800; white-space: nowrap; transition: transform .2s, background .2s; }
+    .follow-btn:active { transform: scale(.93); }
+    .follow-btn.following { background: rgba(128, 128, 128, .12); color: var(--fg); }
+    .social-user-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .mutual-label { color: #46d98a; font-size: .64rem; font-weight: 700; white-space: nowrap; }
+    .conversation-preview { cursor: pointer; }
+    .conversation-preview.unread { background: rgba(128, 128, 128, .1); border-color: var(--line); }
+    .unread-dot { min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: var(--accent); color: var(--on); font-size: .66rem; font-weight: 800; }
+    .social-main { min-width: 0; display: flex; flex-direction: column; position: relative; }
+    .social-empty { flex: 1; display: grid; place-items: center; padding: 30px; text-align: center; }
+    .social-empty-icon { width: 74px; height: 74px; margin: 0 auto 18px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 24px; background: var(--card); color: var(--muted); transform: rotate(-5deg); }
+    .social-empty-icon .ico { width: 34px; height: 34px; }
+    .social-empty p { max-width: 340px; color: var(--muted); font-size: .9rem; }
+    .chat-head { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; border-bottom: 1px solid var(--line); background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 2; }
+    .chat-back { display: none; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 12px; background: transparent; }
+    .chat-head-copy { min-width: 0; }
+    .chat-head-copy h3 { font-size: 1rem; }
+    .chat-head-copy p { margin: 3px 0 0; color: var(--muted); font-size: .73rem; }
+    .message-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 22px 18px; scroll-behavior: smooth; }
+    .message-row { display: flex; justify-content: flex-start; animation: messageIn .34s cubic-bezier(.16, 1, .3, 1) both; }
+    .message-row.mine { justify-content: flex-end; }
+    .message-bubble { max-width: min(76%, 520px); padding: 10px 13px 7px; border: 1px solid var(--line); border-radius: 7px 18px 18px 18px; background: var(--card); box-shadow: 0 6px 18px rgba(0, 0, 0, .1); }
+    .message-row.mine .message-bubble { border-radius: 18px 7px 18px 18px; background: var(--accent); color: var(--on); border-color: transparent; }
+    .message-bubble p { margin: 0; font-size: .91rem; white-space: pre-wrap; }
+    .message-meta { display: flex; justify-content: flex-end; gap: 5px; margin-top: 4px; opacity: .68; font-size: .65rem; }
+    .chat-compose { display: flex; align-items: flex-end; gap: 9px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--card); }
+    .chat-compose textarea { min-height: 46px; max-height: 120px; resize: vertical; border-radius: 16px; padding: 11px 14px; }
+    .chat-send { width: 46px; height: 46px; flex: none; border: 0; border-radius: 15px; display: grid; place-items: center; background: var(--accent); color: var(--on); transition: transform .2s; }
+    .chat-send:active { transform: scale(.9); }
+    .chat-send:disabled { opacity: .45; cursor: default; }
+    .social-gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+    .social-gate-card { width: 100%; max-width: 420px; padding: 26px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 20px 60px rgba(0, 0, 0, .24); }
+    .social-gate-card h2 { margin-bottom: 8px; }
+    .social-gate-card > p { color: var(--muted); font-size: .9rem; margin: 0 0 20px; }
+    .rail-btn { position: relative; }
+    .rail-badge { position: absolute; top: 4px; right: 5px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: var(--accent); color: var(--on); border: 2px solid var(--bg); font-size: .6rem; font-weight: 800; }
+    .social-error { margin: 0 14px 12px; padding: 10px 12px; border: 1px solid var(--danger); border-radius: 12px; color: var(--danger); font-size: .8rem; }
+    @keyframes socialRowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes messageIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+    @media (min-width: 760px) { .rail-badge { top: 8px; right: 10px; } }
+    @media (max-width: 820px) {
+      .social-shell { grid-template-columns: 1fr; }
+      .social-main { display: none; }
+      .social-shell.conversation-open .social-sidebar { display: none; }
+      .social-shell.conversation-open .social-main { display: flex; }
+      .chat-back { display: grid; place-items: center; }
+      .social-sidebar { border-right: 0; }
+      .social-head { padding-inline: 16px; }
+      .social-list { padding-inline: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .social-user, .message-row { animation: none; }
+      html, .message-list { scroll-behavior: auto; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      translate: -50% 0;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      background: var(--fg);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 12px;
+      max-width: 90%;
+      z-index: 120;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html, .cat-pills { scroll-behavior: auto; }
+      .top-media-bar,
+      .reel-feed.slide-in-right,
+      .reel-feed.slide-in-left,
+      .reel-slide.is-active .reel-media,
+      .reel-slide.is-active .reel-overlay,
+      .reel-slide.is-active .reel-actions,
+      .act-btn,
+      .act-btn.count-pop .action-count,
+      .c-heart-btn.liked { animation: none !important; }
+      .tab-line, .cat-glider, .reel-feed { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-3d-canvas" hidden></canvas>
+  <aside class="side-rail" id="rail" hidden></aside>
+  <div class="app-shell" id="shell">
+    <main id="main"><p style="padding:24px;text-align:center">Yol Defteri yükleniyor…</p></main>
+  </div>
+  <div id="modal-root"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const CATS = ["Gezi", "Yemek", "Günlük"];
+    const ADMIN_EMAIL = "ozgurf91@gmail.com";
+    const ADMIN_DEFAULT_PW = "ozgr43.5";
+    const ADMIN_DEFAULT_NAME = "Özgür";
+
+    const FRAMES = [
+      { id: "none", name: "Çerçevesiz" },
+      { id: "gold", name: "Altın Parıltı" },
+      { id: "neon", name: "Neon Gökkuşağı" },
+      { id: "fire", name: "Alev Halkası" },
+      { id: "emerald", name: "Zümrüt Işık" },
+      { id: "royal", name: "Kraliyet Moru" },
+      { id: "aurora", name: "Kuzey Işığı" },
+      { id: "ocean", name: "Okyanus Dalgası" },
+      { id: "sakura", name: "Sakura" },
+      { id: "ice", name: "Buz Kristali" },
+      { id: "lava", name: "Lav Akışı" },
+      { id: "galaxy", name: "Galaksi" },
+      { id: "dashed", name: "Gezgin Kesik Çizgi" },
+      { id: "diamond", name: "💎 Elmas Taç", premium: true },
+      { id: "founder", name: "👑 Kurucu Altın", premium: true },
+      { id: "holo", name: "✦ Hologram", premium: true }
+    ];
+    const BG_FRAMES = [
+      { id: "none", name: "Sade" },
+      { id: "dots", name: "Noktalı" },
+      { id: "waves", name: "Dalgalar" },
+      { id: "sunset", name: "Gün Batımı" },
+      { id: "grid", name: "Harita Izgarası" },
+      { id: "stars", name: "Yıldızlı Gece" },
+      { id: "confetti", name: "Konfeti" },
+      { id: "goldlux", name: "👑 Altın Lüks", premium: true },
+      { id: "aurorabg", name: "✦ Aurora Premium", premium: true }
+    ];
+    const NAME_STYLES = [
+      { id: "none", name: "Normal" },
+      { id: "gradient", name: "Renk Geçişli" },
+      { id: "neon", name: "Neon Parıltı" },
+      { id: "outline", name: "Dış Çizgi" },
+      { id: "retro", name: "Retro 3D" },
+      { id: "wave", name: "Dalgalı" },
+      { id: "arc", name: "Kavisli" },
+      { id: "goldtext", name: "👑 Altın Yazı", premium: true },
+      { id: "rainbow", name: "✦ Gökkuşağı Akışı", premium: true }
+    ];
+    const canUse = (opt, u) => !opt.premium || isBoss(u);
+    const nameHtml = (u, txt) => {
+      const st = (u && u.nameStyle) || "none";
+      const t = txt != null ? txt : (u && u.name) || "";
+      if (st === "wave") return `<b class="ns ns-wave">${[...t].map((ch, i) => `<span style="animation-delay:${i * 0.08}s">${esc(ch)}</span>`).join("")}</b>`;
+      if (st === "arc") { const chars = [...t]; const mid = (chars.length - 1) / 2; return `<b class="ns ns-arc">${chars.map((ch, i) => `<span style="transform:translateY(${Math.round(Math.pow(i - mid, 2) * 0.9)}px) rotate(${((i - mid) * 5).toFixed(1)}deg)">${esc(ch) || "&nbsp;"}</span>`).join("")}</b>`; }
+      return `<b class="ns ${st !== "none" ? "ns-" + st : ""}">${esc(t)}</b>`;
+    };
+
+    let S = {
+      users: [],
+      posts: [],
+      comments: [],
+      session: null,
+      theme: "instagram",
+      site: { name: "Yol Defteri", about: "Gezdiğim yerleri ve günlük hayatımdan anları paylaşıyorum." }
+    };
+    let idb = null, view = "home", cat = "Tümü", mediaTab = "video", mode = "register", armed = "", urls = {}, mem = {};
+    let booted = false;
+    let commentDrawerPostId = null, editingCommentId = null;
+    let slideAnimDir = "";
+    let feedTransitioning = false, viewTransitioning = false;
+    let authNotice = "";
+    let cloud = null, cloudUser = null, cloudReady = false, cloudStarting = null;
+    let socialChannel = null, socialRefreshTimer = null, presenceTimer = null;
+    const social = { profiles: [], follows: [], conversations: [], messages: [], activeUser: null, activeConversation: null, tab: "people", search: "", unread: 0, loading: false, error: "" };
+    const motionAllowed = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const formatCount = value => new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(Math.max(0, Number(value) || 0));
+    const postLikeCount = postId => S.users.reduce((total, u) => total + (Array.isArray(u.favs) && u.favs.includes(postId) ? 1 : 0), 0);
+    function playTransition(el, keyframes, options) {
+      if (!el || !motionAllowed() || typeof el.animate !== "function") return Promise.resolve();
+      try { return el.animate(keyframes, options).finished.catch(() => {}); }
+      catch (e) { return Promise.resolve(); }
+    }
+
+    function haptic(ms = 12) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    let anim3dId = null;
+    function start3DBackground() {
+      const canvas = $("bg-3d-canvas");
+      if (!canvas) return;
+      canvas.hidden = false;
+      if (anim3dId) return;
+
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      let mouseX = 0, mouseY = 0;
+
+      const onResize = () => {
+        if (!canvas) return;
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      const onPointer = e => {
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        mouseX = (cx / w - 0.5) * 2;
+        mouseY = (cy / h - 0.5) * 2;
+      };
+      window.addEventListener("resize", onResize);
+      window.addEventListener("mousemove", onPointer, { passive: true });
+      window.addEventListener("touchmove", onPointer, { passive: true });
+
+      const nodes = [];
+      const sphereCount = 90;
+      for (let i = 0; i < sphereCount; i++) {
+        const phi = Math.acos(-1 + (2 * i) / sphereCount);
+        const theta = Math.sqrt(sphereCount * Math.PI) * phi;
+        nodes.push({
+          x: Math.cos(theta) * Math.sin(phi),
+          y: Math.sin(theta) * Math.sin(phi),
+          z: Math.cos(phi),
+          isSphere: true
+        });
+      }
+      for (let i = 0; i < 65; i++) {
+        nodes.push({
+          x: (Math.random() - 0.5) * 4.5,
+          y: (Math.random() - 0.5) * 4.5,
+          z: (Math.random() - 0.5) * 4.5,
+          isSphere: false
+        });
+      }
+
+      let angleY = 0, angleX = 0;
+      function draw() {
+        if (canvas.hidden) {
+          anim3dId = null;
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+
+        const isLight = ["acik", "kirmizi", "tropik", "pembe"].includes(skin());
+        const dotColor = isLight ? "rgba(13, 106, 116, " : "rgba(120, 210, 255, ";
+        const lineColor = isLight ? "rgba(13, 106, 116, " : "rgba(140, 180, 255, ";
+
+        angleY += 0.004 + mouseX * 0.006;
+        angleX += 0.002 + mouseY * 0.005;
+
+        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+        const radius = Math.min(w, h) * 0.34;
+        const fov = 550;
+
+        const projected = nodes.map(n => {
+          let x1 = n.x * cosY - n.z * sinY;
+          let z1 = n.z * cosY + n.x * sinY;
+          let y2 = n.y * cosX - z1 * sinX;
+          let z2 = z1 * cosX + n.y * sinX;
+
+          const scale = fov / (fov + z2 * radius + 380);
+          return {
+            px: w / 2 + x1 * radius * scale,
+            py: h / 2 + y2 * radius * scale,
+            z: z2,
+            scale,
+            isSphere: n.isSphere
+          };
+        });
+
+        for (let i = 0; i < sphereCount; i++) {
+          for (let j = i + 1; j < sphereCount; j++) {
+            const dx = projected[i].px - projected[j].px;
+            const dy = projected[i].py - projected[j].py;
+            const dist = Math.hypot(dx, dy);
+            if (dist < radius * 0.42) {
+              const alpha = (1 - dist / (radius * 0.42)) * 0.28 * projected[i].scale;
+              ctx.strokeStyle = lineColor + alpha.toFixed(3) + ")";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(projected[i].px, projected[i].py);
+              ctx.lineTo(projected[j].px, projected[j].py);
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const p of projected) {
+          const size = (p.isSphere ? 3.2 : 2.1) * p.scale;
+          const alpha = Math.min(0.9, Math.max(0.15, p.scale * 0.75));
+          ctx.fillStyle = dotColor + alpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, Math.max(0.8, size), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        anim3dId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stop3DBackground() {
+      const canvas = $("bg-3d-canvas");
+      if (canvas) canvas.hidden = true;
+      if (anim3dId) {
+        cancelAnimationFrame(anim3dId);
+        anim3dId = null;
+      }
+    }
+
+    let camStream = null;
+    let camMode = "photo";
+    let camFacing = "environment";
+    let camRecording = false;
+    let camRecorder = null;
+    let camChunks = [];
+    let camTimer = null;
+    let camSeconds = 0;
+    let camErrorMsg = "";
+    let camDevices = [];
+    let camDeviceId = "";
+    let camStarting = false;
+    let draftMedia = null;
+
+    const ICONS = {
+      home: `<svg class="ico" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>`,
+      add: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>`,
+      account: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>`,
+      settings: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      admin: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l7 3.5v6.5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V5.5L12 2z"/></svg>`,
+      heart: `<svg class="ico" style="width:21px;height:21px" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.2-9C1.1 8.5 3.4 5 6.8 5c2 0 3.7 1.1 5.2 2.8C13.5 6.1 15.2 5 17.2 5c3.4 0 5.7 3.5 4 7-2.2 4.5-9.2 9-9.2 9z"/></svg>`,
+      heartSmall: `<svg class="ico" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.2-9C1.1 8.5 3.4 5 6.8 5c2 0 3.7 1.1 5.2 2.8C13.5 6.1 15.2 5 17.2 5c3.4 0 5.7 3.5 4 7-2.2 4.5-9.2 9-9.2 9z"/></svg>`,
+      comment: `<svg class="ico" style="width:21px;height:21px" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l2-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>`,
+      chat: `<svg class="ico" viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z"/><path d="M8 9h8M8 13h5"/></svg>`,
+      search: `<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>`,
+      send: `<svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>`,
+      video: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2z"/></svg>`,
+      image: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+      volOn: `<svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
+      volOff: `<svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`,
+      cam: `<svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+      flip: `<svg class="ico" viewBox="0 0 24 24"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><path d="m15 16-3 3-3-3"/><path d="M12 9v10"/><path d="m9 8 3-3 3 3"/></svg>`,
+      gallery: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+      trash: `<svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      edit: `<svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+      flag: `<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`
+    };
+
+    const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    function write(op, k, v) {
+      if (!idb) { op === "put" ? mem[k] = v : delete mem[k]; return Promise.resolve(); }
+      return new Promise((ok, no) => {
+        try {
+          const t = idb.transaction("kv", "readwrite");
+          op === "put" ? t.objectStore("kv").put(v, k) : t.objectStore("kv").delete(k);
+          t.oncomplete = ok;
+          t.onabort = t.onerror = () => no(t.error);
+        } catch (e) {
+          mem[k] = v;
+          ok();
+        }
+      });
+    }
+    const read = async k => idb ? req(storeReadOnly().get(k)).catch(() => mem[k]) : mem[k];
+    function storeReadOnly() {
+      try { return idb.transaction("kv", "readonly").objectStore("kv"); } catch (e) { return null; }
+    }
+
+    const save = async () => {
+      try {
+        if (S.session) {
+          localStorage.setItem("yoldefteri_persist_session", S.session);
+          sessionStorage.setItem("yoldefteri_active_session", S.session);
+        }
+        if (view !== "auth") sessionStorage.setItem("yoldefteri_active_view", view);
+      } catch (e) {}
+      try {
+        const compactState = {
+          ...S,
+          posts: S.posts.slice(0, 40)
+        };
+        localStorage.setItem("yoldefteri_state_v2", JSON.stringify(compactState));
+        if (S.session) {
+          localStorage.setItem("yoldefteri_persist_session", S.session);
+          sessionStorage.setItem("yoldefteri_active_session", S.session);
+        }
+        sessionStorage.setItem("yoldefteri_active_view", view);
+      } catch (e) {
+        try {
+          const lightState = {
+            users: S.users,
+            posts: S.posts.slice(0, 40).map(p => ({ ...p, file: String(p.file || "").startsWith("data:") ? "" : p.file })),
+            comments: S.comments,
+            session: S.session,
+            theme: S.theme,
+            site: S.site
+          };
+          localStorage.setItem("yoldefteri_state_v2", JSON.stringify(lightState));
+        } catch (e2) {
+          try {
+            const tiny = { ...S, posts: [], comments: S.comments.slice(-200), users: S.users.map(u => ({ ...u, avatar: String(u.avatar || "").startsWith("data:") ? null : u.avatar, cover: String(u.cover || "").startsWith("data:") ? null : u.cover })) };
+            localStorage.setItem("yoldefteri_state_v2", JSON.stringify(tiny));
+          } catch (e3) {}
+        }
+      }
+      try { await write("put", "state", S); } catch (e) {}
+    };
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve) => {
+        try {
+          const r = new FileReader();
+          r.onload = () => resolve(typeof r.result === "string" ? r.result : null);
+          r.onerror = () => resolve(null);
+          r.readAsDataURL(blob);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function putFile(blob) {
+      const id = "f" + uid();
+      await write("put", id, blob);
+      urls[id] = URL.createObjectURL(blob);
+      return id;
+    }
+    async function delFile(id) {
+      if (!id) return;
+      if (String(id).startsWith("data:")) return;
+      await write("del", id);
+      if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+    }
+    const resolveImg = id => {
+      if (!id) return "";
+      if (String(id).startsWith("data:")) return id;
+      return urls[id] || "";
+    };
+    const resolveMedia = p => {
+      if (!p || !p.file) return "";
+      if (String(p.file).startsWith("data:") || String(p.file).startsWith("blob:")) return p.file;
+      return urls[p.file] || "";
+    };
+    async function loadUrls() {
+      const ids = [
+        ...S.posts.map(p => p.file),
+        ...S.users.map(u => u.avatar),
+        ...S.users.map(u => u.cover)
+      ];
+      for (const id of ids) {
+        if (id && !String(id).startsWith("data:") && !String(id).startsWith("blob:") && !urls[id]) {
+          try {
+            const b = await read(id);
+            if (b instanceof Blob) {
+              urls[id] = URL.createObjectURL(b);
+            } else if (typeof b === "string" && b.startsWith("data:")) {
+              urls[id] = b;
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    async function hash(pw, salt) {
+      try {
+        const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+        const b = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 50000 }, k, 256);
+        return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+      } catch (e) {
+        return pw + salt;
+      }
+    }
+
+    function shrink(file, max) {
+      return new Promise((ok) => {
+        if (!file.type.startsWith("image/")) return ok(file);
+        const u = URL.createObjectURL(file), i = new Image();
+        i.onload = () => {
+          const r = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas");
+          c.width = i.width * r;
+          c.height = i.height * r;
+          c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(u);
+          c.toBlob(b => b ? ok(b) : ok(file), "image/jpeg", 0.85);
+        };
+        i.onerror = () => { URL.revokeObjectURL(u); ok(file); };
+        i.src = u;
+      });
+    }
+
+    const cleanMail = t => String(t || "").replace(/\s/g, "").replace(/[İIı]/g, "i").toLowerCase().replace(/[çğöşü]/g, c => ({ ç: "c", ğ: "g", ö: "o", ş: "s", ü: "u" })[c]).replace(/,/g, ".");
+    const isBoss = u => u && cleanMail(u.email) === ADMIN_EMAIL;
+    const isStaff = u => u && (isBoss(u) || u.mod);
+
+    async function ensureAdmin() {
+      let boss = S.users.find(u => cleanMail(u.email) === ADMIN_EMAIL);
+      if (!boss) {
+        const salt = uid();
+        boss = {
+          id: "u" + uid(),
+          name: ADMIN_DEFAULT_NAME,
+          email: ADMIN_EMAIL,
+          salt,
+          pass: await hash(ADMIN_DEFAULT_PW, salt),
+          admin: true,
+          mod: false,
+          muted: false,
+          blocked: false,
+          favs: [],
+          frame: "none",
+          cover: null,
+          theme: S.theme || ""
+        };
+        S.users.unshift(boss);
+        await save();
+      } else {
+        boss.admin = true;
+      }
+      if (!boss.premiumInit) {
+        boss.premiumInit = true;
+        if (!boss.frame || boss.frame === "none") boss.frame = "founder";
+        if (!boss.nameStyle) boss.nameStyle = "goldtext";
+      }
+    }
+
+    const me = () => {
+      if (S.session) {
+        const u = S.users.find(x => x.id === S.session);
+        if (u) return u;
+      }
+      try {
+        const fallbackId = sessionStorage.getItem("yoldefteri_active_session") || localStorage.getItem("yoldefteri_persist_session");
+        if (fallbackId) {
+          const u = S.users.find(x => x.id === fallbackId);
+          if (u) {
+            S.session = u.id;
+            return u;
+          }
+        }
+      } catch (e) {}
+      return null;
+    };
+    const user = id => S.users.find(u => u.id === id) || { name: "Silinmiş üye", email: "", frame: "none" };
+    const av = (u, big) => {
+      const fClass = u.frame && u.frame !== "none" ? `frame-${u.frame}` : "";
+      const imgSrc = resolveImg(u.avatar);
+      const inner = imgSrc
+        ? `<img class="av ${big ? "big" : ""}" src="${imgSrc}" alt="">`
+        : `<span class="av ${big ? "big" : ""}">${esc((u.name || "?")[0].toUpperCase())}</span>`;
+      return `<span class="av-wrap ${fClass}">${inner}</span>`;
+    };
+    const who = u => `<span class="who">${av(u)}${nameHtml(u)}${isBoss(u) ? '<span class="badge badge-premium">👑 Premium Kurucu</span>' : (u.mod ? '<span class="badge mod">Moderatör</span>' : "")}</span>`;
+    const del = (key, label = "Sil") => `<button type="button" class="ghost danger" data-del="${key}">${armed === key ? "Emin misin? Tekrar dokun" : label}</button>`;
+
+    function say(t) {
+      const toast = $("toast");
+      if (!toast) return;
+      toast.textContent = t;
+      toast.hidden = false;
+      clearTimeout(say.t);
+      say.t = setTimeout(() => toast.hidden = true, 3500);
+    }
+
+    const field = (label, name, type, extra = "") => `<label>${label}<input id="i-${name}" name="${name}" type="${type}" ${extra}></label>`;
+
+    const THEMES = [
+      ["instagram", "Instagram (Siyah)", "linear-gradient(135deg,#000000 50%,#262626 50%)"],
+      ["acik", "Açık Tema", "linear-gradient(135deg,#eef3f2 50%,#0d6a74 50%)"],
+      ["kirmizi", "Kırmızı Beyaz", "linear-gradient(135deg,#c8102e 50%,#fff5f5 50%)"],
+      ["mavi", "Mavi Siyah", "linear-gradient(135deg,#4d8dff 50%,#05070d 50%)"],
+      ["tropik", "Tropik", "linear-gradient(135deg,#007a68 50%,#fdf8e8 50%)"],
+      ["gunbatimi", "Gün Batımı", "linear-gradient(135deg,#ff8a5c 50%,#23102b 50%)"],
+      ["orman", "Orman", "linear-gradient(135deg,#8fd16a 50%,#0e1a12 50%)"],
+      ["pembe", "Pembe", "linear-gradient(135deg,#b81d6a 50%,#fff0f6 50%)"],
+      ["altin", "Siyah Altın", "linear-gradient(135deg,#e0b441 50%,#0c0b09 50%)"]
+    ];
+    const skin = () => (me() ? me().theme : S.theme) || "instagram";
+    const bwSwitch = () => {
+      const isLight = skin() === "acik";
+      return `
+        <div class="bw-toggle-bar">
+          <span style="font-size:.86rem;font-weight:600">Görünüm Modu</span>
+          <div class="bw-switch-pills">
+            <button type="button" class="bw-pill" data-skin-pick="instagram" aria-pressed="${!isLight}">Koyu (Siyah)</button>
+            <button type="button" class="bw-pill" data-skin-pick="acik" aria-pressed="${isLight}">Açık (Beyaz)</button>
+          </div>
+        </div>`;
+    };
+    const picker = () => `<div class="themes">${THEMES.map(([i, n, g]) => `<button type="button" class="sw" data-skin-pick="${i}" aria-pressed="${skin() === i}"><i style="background:${g}"></i>${n}</button>`).join("")}</div>`;
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        camStream = null;
+      }
+      if (camTimer) {
+        clearInterval(camTimer);
+        camTimer = null;
+      }
+      camRecording = false;
+    }
+
+    function clearDraft() {
+      if (draftMedia && draftMedia.previewUrl) URL.revokeObjectURL(draftMedia.previewUrl);
+      draftMedia = null;
+    }
+
+    let camToken = 0;
+    async function startCamera() {
+      const myToken = ++camToken;
+      stopCamera();
+      camErrorMsg = "";
+      renderCameraState();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camErrorMsg = "Tarayıcı canlı yayını desteklemiyor. Doğrudan Cihaz Kamerasını açabilir veya Galeriden seçebilirsin.";
+        renderCameraState();
+        return;
+      }
+
+      if (!window.isSecureContext) {
+        camErrorMsg = "Canlı kamera yalnızca güvenli (https) bağlantıda çalışır. 'Cihaz Kamerasını Aç' butonunu kullanabilirsin.";
+        renderCameraState();
+        return;
+      }
+      const isFront = camFacing === "user";
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobile = isIOS || /Android|Mobi/i.test(ua);
+      let deviceVideo = null;
+      if (!isMobile && camDeviceId) deviceVideo = { deviceId: { exact: camDeviceId } };
+      const wantAudio = camMode === "video" ? { echoCancellation: true, noiseSuppression: true } : false;
+      const constraintsList = [
+        ...(deviceVideo ? [{ video: { ...deviceVideo, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: wantAudio }] : []),
+        ...(isIOS ? [{ video: { facingMode: isFront ? "user" : "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: wantAudio }] : []),
+        {
+          video: {
+            facingMode: isFront ? { ideal: "user" } : { ideal: "environment" },
+            width: { ideal: 1280, max: 1920 },
+            height: { ideal: 720, max: 1080 },
+            frameRate: { ideal: 30, max: 60 }
+          },
+          audio: camMode === "video" ? { echoCancellation: true, noiseSuppression: true } : false
+        },
+        {
+          video: { facingMode: isFront ? "user" : "environment" },
+          audio: camMode === "video"
+        },
+        {
+          video: { facingMode: isFront ? "user" : "environment" },
+          audio: false
+        },
+        {
+          video: true,
+          audio: false
+        }
+      ];
+
+      let lastErr = null;
+      for (const c of constraintsList) {
+        try {
+          const st = await navigator.mediaDevices.getUserMedia(c);
+          if (myToken !== camToken) { st.getTracks().forEach(t => t.stop()); return; }
+          camStream = st;
+          if (camStream && camStream.getVideoTracks().length > 0) {
+            camStream.getVideoTracks().forEach(track => {
+              if (track.applyConstraints) {
+                track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+              }
+            });
+            break;
+          }
+        } catch (err) {
+          lastErr = err;
+          camStream = null;
+          if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) break;
+        }
+      }
+
+      if (camStream && view !== "add") { stopCamera(); return; }
+      if (camStream) {
+        try {
+          const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+          camDevices = devs;
+          const cur = camStream.getVideoTracks()[0];
+          const st = cur && cur.getSettings ? cur.getSettings() : {};
+          if (st.deviceId) camDeviceId = st.deviceId;
+        } catch (e) {}
+        renderCameraState();
+      } else {
+        camErrorMsg = lastErr && lastErr.name === "NotAllowedError"
+          ? "Tarayıcı kamera izni engellendi. İzin verip 'Canlı Akışı Dene'ye dokunabilir veya aşağıdaki 'Cihaz Kamerasını Aç' butonunu kullanabilirsin."
+          : "Canlı kamera akışı başlatılamadı. Doğrudan telefonunun/cihazının kamerasını açmak için 'Cihaz Kamerasını Aç' butonuna dokun.";
+        renderCameraState();
+      }
+    }
+
+    function renderCameraState() {
+      const vid = $("live-cam-video");
+      const fb = $("cam-fallback");
+      if (vid && camStream) {
+        vid.srcObject = camStream;
+        vid.muted = true;
+        vid.setAttribute("playsinline", "");
+        vid.setAttribute("webkit-playsinline", "");
+        vid.classList.toggle("mirror", camFacing === "user");
+        vid.onloadedmetadata = () => { vid.play().catch(() => {}); };
+        vid.play().catch(() => {});
+        if (fb) fb.hidden = true;
+      } else if (fb) {
+        fb.hidden = false;
+        const msgEl = $("cam-err-text");
+        if (msgEl && camErrorMsg) msgEl.textContent = camErrorMsg;
+      }
+    }
+
+    function capturePhotoFromCamera() {
+      const vid = $("live-cam-video");
+      if (!vid || !camStream || !vid.videoWidth) {
+        const nativeInp = $("native-cam-input");
+        if (nativeInp) nativeInp.click();
+        return;
+      }
+      haptic(25);
+      const flash = $("cam-flash");
+      if (flash) {
+        flash.classList.add("active");
+        setTimeout(() => flash.classList.remove("active"), 180);
+      }
+
+      const c = document.createElement("canvas");
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      const ctx = c.getContext("2d");
+      if (camFacing === "user") {
+        ctx.translate(c.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(vid, 0, 0, c.width, c.height);
+      c.toBlob(blob => {
+        if (!blob) return say("Fotoğraf çekilemedi.");
+        stopCamera();
+        clearDraft();
+        draftMedia = { blob, type: "image", previewUrl: URL.createObjectURL(blob) };
+        render();
+      }, "image/jpeg", 0.9);
+    }
+
+    function toggleVideoRecord() {
+      if (!camStream) {
+        const nativeInp = $("native-cam-input");
+        if (nativeInp) nativeInp.click();
+        return;
+      }
+      if (camRecording) {
+        haptic(20);
+        if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop();
+        return;
+      }
+      if (typeof MediaRecorder === "undefined") {
+        return say("Tarayıcın canlı video kaydını desteklemiyor. Cihaz Kamerasını kullan.");
+      }
+      camChunks = [];
+      const mimeTypes = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      const supported = mimeTypes.find(m => MediaRecorder.isTypeSupported?.(m)) || "";
+      try {
+        camRecorder = supported ? new MediaRecorder(camStream, { mimeType: supported }) : new MediaRecorder(camStream);
+      } catch (e) {
+        return say("Video kaydı başlatılamadı. Cihaz Kamerasını kullan.");
+      }
+      haptic(25);
+      camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
+      camRecorder.onstop = () => {
+        clearInterval(camTimer);
+        camRecording = false;
+        const blobType = camRecorder.mimeType || supported || "video/mp4";
+        const blob = new Blob(camChunks, { type: blobType });
+        stopCamera();
+        clearDraft();
+        draftMedia = { blob, type: "video", previewUrl: URL.createObjectURL(blob) };
+        render();
+      };
+      camRecorder.start(250);
+      camRecording = true;
+      camSeconds = 0;
+      const shutter = $("cam-shutter");
+      const recInd = $("rec-indicator");
+      if (shutter) shutter.classList.add("recording");
+      if (recInd) recInd.hidden = false;
+      camTimer = setInterval(() => {
+        camSeconds++;
+        const tEl = $("rec-time");
+        if (tEl) tEl.textContent = String(Math.floor(camSeconds / 60)).padStart(2, "0") + ":" + String(camSeconds % 60).padStart(2, "0");
+      }, 1000);
+    }
+
+    const V = {
+      auth() {
+        const r = mode === "register";
+        return `
+          <div class="auth-wrapper">
+            <div class="ig-glass-card">
+              <div style="text-align:center;margin-bottom:20px">
+                <div class="mm-logo" aria-label="Moymulline">
+                  <div class="mm-orb"><div class="mm-cube">
+                    <span class="f1">M</span><span class="f2">M</span><span class="f3">M</span><span class="f4">M</span><span class="f5"></span><span class="f6"></span>
+                  </div></div>
+                  <h1 class="mm-word">${[..."Moymulline"].map((c,i)=>`<span style="animation-delay:${i*0.07}s">${c}</span>`).join("")}</h1>
+                  <div class="mm-tag">EST. 2026 · TRAVEL STUDIO</div>
+                </div>
+                <p style="font-size:.86rem;color:var(--muted);margin:4px 0 0">${r ? "Fotoğraf ve videolarını paylaşmak için kaydol" : "Hesabına giriş yap"}</p>
+              </div>
+              <form class="f" data-form="auth">
+                ${r ? `
+                  <div class="ig-input-wrap">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+                    <input id="i-name" name="name" type="text" required maxlength="30" placeholder="Adın veya kullanıcı adın">
+                  </div>` : ""}
+                <div class="ig-input-wrap">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <input id="i-email" name="email" type="text" required inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="E-posta adresi">
+                </div>
+                <div class="ig-input-wrap">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <input id="i-pw" name="pw" type="password" required minlength="6" placeholder="Şifre (en az 6 karakter)">
+                </div>
+                <p class="err" id="err" role="alert" hidden></p>
+                ${authNotice ? `<p class="auth-note" role="status">${esc(authNotice)}</p>` : ""}
+                <button class="btn" style="width:100%;margin-top:4px">${r ? "Kaydol" : "Giriş Yap"}</button>
+              </form>
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center">
+                <span style="font-size:.86rem;color:var(--muted)">${r ? "Zaten bir hesabın var mı?" : "Hesabın yok mu?"}</span>
+                <button type="button" class="ghost" data-mode style="margin-left:6px;min-height:36px;padding:4px 12px">${r ? "Giriş yap" : "Kaydol"}</button>
+              </div>
+            </div>
+            ${bwSwitch()}
+          </div>`;
+      },
+
+      home() {
+        const m = me();
+        const list = S.posts.filter(p => {
+          const typeOk = p.type === mediaTab;
+          const catOk = cat === "Tümü" || (cat === "Kaydedilenler" ? m.favs.includes(p.id) : p.cat === cat);
+          return typeOk && catOk;
+        });
+
+        return `
+          <div class="reels-view" id="swipe-area">
+            <div class="top-media-bar" aria-label="Akış filtreleri">
+              <div class="media-tabs" id="media-tabs" data-active="${mediaTab}" role="tablist" aria-label="Medya türü">
+                <button type="button" class="media-tab" data-mtab="video" role="tab" aria-selected="${mediaTab === "video"}">${ICONS.video}<span>Videolar</span></button>
+                <button type="button" class="media-tab" data-mtab="image" role="tab" aria-selected="${mediaTab === "image"}">${ICONS.image}<span>Fotoğraflar</span></button>
+                <span class="tab-line" id="tab-line" aria-hidden="true"></span>
+              </div>
+              <div class="cat-pills" id="cat-pills" role="group" aria-label="Gezi kategorileri">
+                <span class="cat-glider" id="cat-glider" aria-hidden="true"></span>
+                ${["Tümü", ...CATS, "Kaydedilenler"].map(c => `<button type="button" class="cat-pill" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("")}
+              </div>
+            </div>
+
+            <div class="reel-feed ${slideAnimDir}" id="reel-feed">
+              ${list.length ? list.map(p => {
+                const u = user(p.user);
+                const cCount = S.comments.filter(c => c.post === p.id).length;
+                const likeCount = postLikeCount(p.id);
+                const isFav = m.favs.includes(p.id);
+                const mediaSrc = resolveMedia(p);
+                return `
+                  <article class="reel-slide">
+                    ${p.type === "video"
+                      ? `<video class="reel-media" src="${mediaSrc}" loop playsinline webkit-playsinline preload="metadata"></video>`
+                      : `<img class="reel-media" src="${mediaSrc}" alt="${esc(p.title)}">`}
+                    <div class="reel-overlay">
+                      ${who(u)}
+                      <h3 style="font-size:1.15rem;color:#fff">${esc(p.title)}</h3>
+                      ${p.desc ? `<p style="font-size:.88rem;color:rgba(255,255,255,.85);margin:0">${esc(p.desc)}</p>` : ""}
+                      <p style="font-size:.78rem;color:rgba(255,255,255,.65);margin:0">${p.cat} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p>
+                    </div>
+                    <div class="reel-actions">
+                      ${p.type === "video" ? `<button type="button" class="act-btn" data-mute-toggle aria-label="Sesi aç/kapat">${ICONS.volOn}</button>` : ""}
+                      <button type="button" class="act-btn like-btn" data-fav="${p.id}" aria-pressed="${isFav}" aria-label="${formatCount(likeCount)} beğeni. ${isFav ? "Beğeniyi kaldır" : "Beğen ve kaydet"}">${ICONS.heart}<span class="action-count" aria-hidden="true">${formatCount(likeCount)}</span></button>
+                      <button type="button" class="act-btn" data-open-comments="${p.id}" aria-label="${formatCount(cCount)} yorumu aç">${ICONS.comment}<span class="action-count" aria-hidden="true">${formatCount(cCount)}</span></button>
+                      ${p.user === m.id || isStaff(m) ? `<button type="button" class="act-btn danger-act" data-del="post:${p.id}" aria-label="Sil">${ICONS.trash}</button>` : ""}
+                    </div>
+                  </article>`;
+              }).join("") : `
+                <div class="reel-slide" style="flex-direction:column;gap:14px;padding:24px;text-align:center">
+                  <p style="color:#fff;margin:0">Bu bölümde henüz ${mediaTab === "video" ? "video" : "fotoğraf"} yok.</p>
+                  <button type="button" class="btn" data-go="add">Kamerayı Aç ve Paylaş</button>
+                </div>`}
+            </div>
+          </div>`;
+      },
+
+      chat() {
+        const m = me();
+        if (!cloudUser) {
+          return `
+            <div class="social-gate">
+              <div class="social-gate-card">
+                <div class="social-empty-icon">${ICONS.chat}</div>
+                <h2>Sohbeti etkinleştir</h2>
+                <p>Takip ve mesajların cihazlar arasında güvenle çalışması için doğrulanmış hesabını bağla.</p>
+                ${cloudReady ? `
+                  <form class="f" data-form="cloud-connect">
+                    <label>E-posta<input type="email" name="email" required autocomplete="email" value="${esc(m.email)}"></label>
+                    <label>Şifre<input type="password" name="pw" required minlength="6" autocomplete="current-password"></label>
+                    ${social.error ? `<p class="social-error" style="margin:0" role="alert">${esc(social.error)}</p>` : ""}
+                    <button class="btn" type="submit">Hesabı Bağla</button>
+                  </form>` : `<p class="online-label"><span class="online-dot"></span>Güvenli bağlantı hazırlanıyor…</p>`}
+              </div>
+            </div>`;
+        }
+
+        const activeProfile = socialProfile(social.activeUser);
+        return `
+          <div class="social-shell ${social.activeConversation && activeProfile ? "conversation-open" : ""}">
+            <aside class="social-sidebar">
+              <div class="social-head">
+                <h2>Sohbet</h2>
+                <span class="online-label"><span class="online-dot"></span>Çevrimiçi</span>
+              </div>
+              <div class="social-tabs" role="tablist" aria-label="Sohbet bölümleri">
+                <button class="social-tab" data-social-tab="people" role="tab" aria-selected="${social.tab === "people"}">Kişiler</button>
+                <button class="social-tab" data-social-tab="chats" role="tab" aria-selected="${social.tab === "chats"}">Sohbetler</button>
+              </div>
+              <div class="social-search">${ICONS.search}<input type="search" data-social-search placeholder="Kişi ara…" maxlength="30" value="${esc(social.search)}" aria-label="Kişi ara"></div>
+              ${social.error ? `<p class="social-error" role="alert">${esc(social.error)}</p>` : ""}
+              <div class="social-list" id="social-list">
+                ${social.loading && !social.loaded ? `<p class="meta" style="padding:24px;text-align:center">Kişiler yükleniyor…</p>` : (social.tab === "people" ? socialPeopleHtml() : socialConversationsHtml())}
+              </div>
+            </aside>
+            <section class="social-main">
+              ${activeProfile && social.activeConversation ? chatConversationHtml(activeProfile) : `
+                <div class="social-empty">
+                  <div>
+                    <div class="social-empty-icon">${ICONS.chat}</div>
+                    <h2>Sohbetini seç</h2>
+                    <p>Birbirinizi takip ettiğin kişilerle özel ve gerçek zamanlı mesajlaş.</p>
+                  </div>
+                </div>`}
+            </section>
+          </div>`;
+      },
+
+      add() {
+        const m = me();
+        if (m.muted) {
+          return `<div class="wrap"><div class="panel"><h2>Hesabın susturuldu</h2><p class="meta">Yönetici tarafından susturulduğun için şu anda paylaşım yapamazsın.</p></div></div>`;
+        }
+
+        if (draftMedia) {
+          return `
+            <div class="wrap">
+              <p><button type="button" class="ghost" data-discard-draft>← Kameraya Dön</button></p>
+              <div class="panel">
+                <h2>Paylaşımı tamamla</h2>
+                <div style="margin-bottom:14px">
+                  ${draftMedia.type === "video"
+                    ? `<video class="media full" src="${draftMedia.previewUrl}" controls playsinline></video>`
+                    : `<img class="media full" src="${draftMedia.previewUrl}" alt="">`}
+                </div>
+                <form class="f" data-form="post-draft">
+                  ${field("Başlık", "title", "text", 'required maxlength="80" placeholder="Anını özetle..."')}
+                  <label>Açıklama<textarea id="i-desc" name="desc" rows="3" maxlength="1000" placeholder="Bir şeyler yaz..."></textarea></label>
+                  <label>Kategori<select id="i-cat" name="cat">${CATS.map(c => `<option>${c}</option>`).join("")}</select></label>
+                  <button class="btn">Paylaşımı Yayınla</button>
+                </form>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="cam-studio">
+            <div class="cam-flash" id="cam-flash"></div>
+            <video id="live-cam-video" class="cam-video" autoplay muted playsinline webkit-playsinline></video>
+
+            <div class="cam-top">
+              <button type="button" class="cam-pill-btn" data-go="home">✕ Kapat</button>
+              <div id="rec-indicator" class="rec-badge" hidden><span class="rec-dot"></span><span id="rec-time">00:00</span></div>
+              <button type="button" class="cam-pill-btn" data-cam-flip>${ICONS.flip} Çevir</button>
+            </div>
+
+            <div class="cam-fallback-box" id="cam-fallback">
+              <h3 style="margin-bottom:8px">Kamera Hazır</h3>
+              <p id="cam-err-text" style="font-size:.88rem;color:#d0d6dc;margin:0 0 16px">Canlı kamerayı başlatabilir veya doğrudan cihazının kamerasını açabilirsin.</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                <label class="btn" style="cursor:pointer">
+                  ${ICONS.cam} Cihaz Kamerasını Aç
+                  <input type="file" accept="${camMode === "video" ? "video/*" : "image/*"}" capture="${camFacing === "user" ? "user" : "environment"}" id="native-cam-input" style="display:none">
+                </label>
+                <button type="button" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" data-cam-retry>Canlı Akışı Dene</button>
+              </div>
+            </div>
+
+            <div class="cam-bottom">
+              <div class="cam-modes">
+                <button type="button" class="cam-mode-btn" data-cam-mode="photo" aria-pressed="${camMode === "photo"}">FOTOĞRAF</button>
+                <button type="button" class="cam-mode-btn" data-cam-mode="video" aria-pressed="${camMode === "video"}">VİDEO</button>
+              </div>
+              <div class="cam-controls-row">
+                <label class="gallery-side-btn">
+                  ${ICONS.gallery}
+                  <span>Galeri</span>
+                  <input type="file" accept="image/*,video/*" id="gallery-pick-input" style="display:none">
+                </label>
+                <button type="button" class="shutter-ring ${camMode === "video" ? "video-mode" : ""}" id="cam-shutter" aria-label="Çek">
+                  <div class="shutter-core"></div>
+                </button>
+                <label class="gallery-side-btn">
+                  ${ICONS.cam}
+                  <span>Cihaz</span>
+                  <input type="file" accept="${camMode === "video" ? "video/*" : "image/*"}" capture="${camFacing === "user" ? "user" : "environment"}" id="native-cam-quick" style="display:none">
+                </label>
+              </div>
+            </div>
+          </div>`;
+      },
+
+      account() {
+        const m = me();
+        const coverSrc = resolveImg(m.cover);
+        const coverStyle = coverSrc ? `background-image:url('${coverSrc}')` : "";
+        return `
+          <div class="wrap">
+            <div class="panel profile-card">
+              <div class="profile-banner ${!coverSrc && m.bgFrame && m.bgFrame !== "none" ? "bg-" + m.bgFrame : ""}" style="${coverStyle}">
+                <div class="banner-actions">
+                  <label class="banner-btn">
+                    ${ICONS.cam} Arka Plan Seç
+                    <input type="file" accept="image/*" id="direct-cover-input" style="display:none">
+                  </label>
+                  ${m.cover ? `<button type="button" class="banner-btn" data-del="cover:${m.id}" style="background:rgba(220,38,38,0.75)">✕</button>` : ""}
+                </div>
+              </div>
+
+              <div class="profile-body">
+                <div class="profile-avatar-row">
+                  <label class="avatar-pick" title="Profil fotoğrafını değiştirmek için dokun">
+                    <input type="file" accept="image/*" id="direct-avatar-input">
+                    ${av(m, true)}
+                    <span class="avatar-cam">${ICONS.cam}</span>
+                  </label>
+                  ${m.avatar ? `<div>${del("avatar:" + m.id, "Fotoğrafı Kaldır")}</div>` : ""}
+                </div>
+
+                <div>
+                  ${who(m).replace(av(m), "")}
+                  <p class="meta" style="margin:4px 0 0;color:var(--muted)">${esc(m.email)}</p>
+                </div>
+
+                <div style="margin-top:20px">
+                  <h3 style="font-size:1rem;margin-bottom:6px">Profil Çerçevesi Seç</h3>
+                  <div class="frame-grid">
+                    ${FRAMES.map(f => {
+                      const active = (m.frame || "none") === f.id;
+                      const previewClass = f.id !== "none" ? `frame-${f.id}` : "";
+                      const ok = canUse(f, m);
+                      return `
+                        <button type="button" class="frame-opt" data-frame-pick="${f.id}" aria-pressed="${active}" ${ok ? "" : "disabled"}>
+                          <span class="av-wrap ${previewClass}"><span class="av" style="width:36px;height:36px;font-size:.9rem">${esc((m.name || "?")[0].toUpperCase())}</span></span>
+                          <span>${f.name}</span>${ok ? "" : '<span class="lock">🔒 Admin Premium</span>'}
+                        </button>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <div style="margin-top:20px">
+                  <h3 style="font-size:1rem;margin-bottom:6px">Arka Plan Çerçevesi</h3>
+                  <p class="meta" style="margin:0;color:var(--muted);font-size:.8rem">Kendi arka plan fotoğrafın yoksa profil başlığında görünür.</p>
+                  <div class="frame-grid">
+                    ${BG_FRAMES.map(f => {
+                      const ok = canUse(f, m);
+                      return `
+                        <button type="button" class="frame-opt" data-bg-pick="${f.id}" aria-pressed="${(m.bgFrame || "none") === f.id}" ${ok ? "" : "disabled"}>
+                          <span class="profile-banner bg-swatch ${f.id !== "none" ? "bg-" + f.id : ""}"></span>
+                          <span>${f.name}</span>${ok ? "" : '<span class="lock">🔒 Admin Premium</span>'}
+                        </button>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <div style="margin-top:20px">
+                  <h3 style="font-size:1rem;margin-bottom:6px">Şekilli İsim Yazısı</h3>
+                  <div class="frame-grid">
+                    ${NAME_STYLES.map(f => {
+                      const ok = canUse(f, m);
+                      return `
+                        <button type="button" class="frame-opt" data-name-style="${f.id}" aria-pressed="${(m.nameStyle || "none") === f.id}" ${ok ? "" : "disabled"}>
+                          <span style="font-size:1.05rem">${nameHtml({ nameStyle: f.id }, m.name || "İsim")}</span>
+                          <span>${f.name}</span>${ok ? "" : '<span class="lock">🔒 Admin Premium</span>'}
+                        </button>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <form class="f" style="margin-top:20px" data-form="profile">
+                  ${field("Adın", "name", "text", `required maxlength="30" value="${esc(m.name)}"`)}
+                  <button class="btn">Profili Kaydet</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h2 style="margin-bottom:10px">Paylaşımlarım</h2>
+              ${S.posts.filter(p => p.user === m.id).map(p => `
+                <div class="item">
+                  <div><b>${esc(p.title)}</b><p class="meta" style="margin:2px 0 0;color:var(--muted)">${p.cat} · ${new Date(p.at).toLocaleDateString("tr-TR")}</p></div>
+                  <div style="display:flex;gap:6px">
+                    ${del("post:" + p.id)}
+                  </div>
+                </div>`).join("") || "<p>Henüz paylaşımın yok.</p>"}
+            </div>
+          </div>`;
+      },
+
+      settings() {
+        const m = me();
+        return `
+          <div class="wrap">
+            <div class="panel">
+              <h2 style="margin-bottom:12px">Açık / Koyu Mod</h2>
+              ${bwSwitch()}
+              <h3 style="font-size:.95rem;margin:18px 0 10px">Diğer Renk Temaları</h3>
+              ${picker()}
+            </div>
+            <div class="panel">
+              <h2 style="margin-bottom:12px">Şifre değiştir</h2>
+              <form class="f" data-form="password">
+                ${field("Mevcut şifre", "old", "password", "required")}
+                ${field("Yeni şifre", "pw", "password", 'required minlength="6"')}
+                <button class="btn">Şifreyi değiştir</button>
+              </form>
+            </div>
+            <div class="panel">
+              <h2 style="margin-bottom:8px">Hesap yedeği</h2>
+              <p class="meta" style="margin-bottom:12px;color:var(--muted)">Hesabının ve tüm verilerin kaybolmaması için yedeğini indirebilir veya yükleyebilirsin.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="ghost" data-backup-export>Yedek İndir</button>
+                <label class="ghost" style="cursor:pointer">Yedek Yükle<input type="file" accept="application/json" id="backup-import-input" style="display:none"></label>
+              </div>
+            </div>
+            <div class="panel">
+              <p><button type="button" class="ghost" data-logout>Çıkış yap</button></p>
+              ${isBoss(m) ? "" : del("user:" + m.id, "Hesabımı sil")}
+            </div>
+          </div>`;
+      },
+
+      admin() {
+        const m = me();
+        const reportedComments = S.comments.filter(c => Array.isArray(c.reports) && c.reports.length > 0);
+
+        return `
+          <div class="wrap">
+            <div class="panel">
+              <h2 style="margin-bottom:12px">${isBoss(m) ? "★ Yönetici paneli" : "Moderatör paneli"}</h2>
+              <div class="stats">
+                <div><b>${S.users.length}</b>üye</div>
+                <div><b>${S.posts.length}</b>paylaşım</div>
+                <div><b>${S.comments.length}</b>yorum</div>
+                <div><b style="color:var(--danger)">${reportedComments.length}</b>bildirilen</div>
+              </div>
+            </div>
+
+            ${reportedComments.length ? `
+              <div class="panel" style="border-color:rgba(255,77,94,0.45)">
+                <h2 style="margin-bottom:10px;color:var(--danger)">Bildirilen Yorumlar (${reportedComments.length})</h2>
+                ${reportedComments.map(c => {
+                  const u = user(c.user);
+                  return `
+                    <div class="item">
+                      <div>
+                        ${who(u)}
+                        <p style="margin:6px 0 2px">${esc(c.text)}</p>
+                        <p class="meta" style="margin:0;font-size:.8rem;color:var(--danger)">${c.reports.length} kullanıcı tarafından bildirildi</p>
+                      </div>
+                      <div style="display:flex;gap:6px">
+                        <button type="button" class="ghost" data-clear-report="${c.id}">Temizle</button>
+                        ${del("comment:" + c.id, "Yorumu Sil")}
+                      </div>
+                    </div>`;
+                }).join("")}
+              </div>` : ""}
+
+            ${isBoss(m) ? `
+              <div class="panel">
+                <h2 style="margin-bottom:12px">Site ayarları</h2>
+                <form class="f" data-form="site">
+                  ${field("Site adı", "sname", "text", `required maxlength="30" value="${esc(S.site.name)}"`)}
+                  <label>Hakkımda yazısı<textarea id="i-about" name="about" rows="4" maxlength="1000">${esc(S.site.about)}</textarea></label>
+                  <button class="btn">Site ayarlarını kaydet</button>
+                </form>
+              </div>` : ""}
+
+            <div class="panel">
+              <h2 style="margin-bottom:10px">Üyeler</h2>
+              ${S.users.map(u => `
+                <div class="item">
+                  <div>
+                    ${who(u)}
+                    <p class="meta" style="margin:2px 0 0;color:var(--muted)">${esc(u.email)}${u.muted ? " · Susturuldu" : ""}${u.blocked ? " · Yasaklı" : ""}</p>
+                  </div>
+                  ${isBoss(u) ? "" : `
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      ${isBoss(m) ? `<button type="button" class="ghost" data-mod="${u.id}">${u.mod ? "Moderatörlüğü al" : "Moderatör yap"}</button>` : ""}
+                      <button type="button" class="ghost" data-mute-user="${u.id}">${u.muted ? "Susturmayı aç" : "Sustur"}</button>
+                      <button type="button" class="ghost danger" data-block="${u.id}">${u.blocked ? "Yasağı kaldır" : "Yasakla"}</button>
+                      ${isBoss(m) ? del("user:" + u.id) : ""}
+                    </div>`}
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }
+    };
+
+    function renderModal() {
+      const root = $("modal-root");
+      if (!root) return;
+
+      if (!commentDrawerPostId) {
+        root.innerHTML = "";
+        return;
+      }
+      const wasDrawerOpen = Boolean(root.querySelector(".drawer-sheet"));
+      const previousScroll = root.querySelector(".drawer-body")?.scrollTop || 0;
+
+      const p = S.posts.find(x => x.id === commentDrawerPostId);
+      if (!p) {
+        commentDrawerPostId = null;
+        root.innerHTML = "";
+        return;
+      }
+
+      const m = me();
+      const postComments = S.comments.filter(c => c.post === p.id);
+
+      root.innerHTML = `
+        <div class="drawer-backdrop" id="drawer-backdrop">
+          <div class="drawer-sheet">
+            <div class="drawer-grabber"></div>
+            <div class="drawer-header">
+              <h3>${postComments.length} yorum</h3>
+              <button type="button" class="ghost" data-close-comments style="min-height:34px;padding:4px 12px">✕</button>
+            </div>
+            <div class="drawer-body">
+              ${postComments.length ? postComments.map(c => {
+                const u = user(c.user);
+                const isMyComment = c.user === m.id || isStaff(m);
+                const isEditing = editingCommentId === c.id;
+                const likes = Array.isArray(c.likes) ? c.likes : [];
+                const reports = Array.isArray(c.reports) ? c.reports : [];
+                const isLiked = likes.includes(m.id);
+                const isReported = reports.includes(m.id);
+
+                return `
+                  <div class="tiktok-comment">
+                    ${av(u)}
+                    <div class="tiktok-comment-main">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        <b style="font-size:.86rem">${esc(u.name)}</b>
+                        ${isBoss(u) ? '<span class="badge">Admin</span>' : (u.mod ? '<span class="badge mod">Mod</span>' : "")}
+                      </div>
+
+                      ${isEditing ? `
+                        <form class="f" data-form="edit-comment" data-cid="${c.id}" style="margin-top:6px">
+                          <input type="text" name="text" value="${esc(c.text)}" required maxlength="500" style="min-height:40px;padding:8px">
+                          <div style="display:flex;gap:6px">
+                            <button class="btn" style="min-height:34px;padding:4px 12px;font-size:.82rem">Kaydet</button>
+                            <button type="button" class="ghost" data-cancel-edit style="min-height:34px;padding:4px 12px;font-size:.82rem">Vazgeç</button>
+                          </div>
+                        </form>` : `<p style="margin:4px 0 0;font-size:.93rem;line-height:1.4">${esc(c.text)}</p>`}
+
+                      ${!isEditing ? `
+                        <div class="tiktok-comment-meta">
+                          <span>${c.at ? new Date(c.at).toLocaleDateString("tr-TR") : "Az önce"}</span>
+                          ${c.user !== m.id ? `
+                            <button type="button" class="c-mini-btn ${isReported ? "reported" : ""}" data-report-comment="${c.id}">
+                              ${ICONS.flag} ${isReported ? "Bildirildi" : "Bildir"}
+                            </button>` : ""}
+                          ${isMyComment ? `
+                            <button type="button" class="c-mini-btn" data-edit-comment="${c.id}">${ICONS.edit} Düzenle</button>
+                            <button type="button" class="c-mini-btn" style="color:var(--danger)" data-del="comment:${c.id}">${ICONS.trash} Sil</button>
+                          ` : ""}
+                        </div>` : ""}
+                    </div>
+
+                    <div class="c-like-col">
+                      <button type="button" class="c-heart-btn ${isLiked ? "liked" : ""}" data-like-comment="${c.id}" aria-label="${formatCount(likes.length)} beğeni. ${isLiked ? "Beğeniyi kaldır" : "Yorumu beğen"}" aria-pressed="${isLiked}">
+                        ${ICONS.heartSmall}
+                      </button>
+                      <span class="comment-like-count" aria-hidden="true">${formatCount(likes.length)}</span>
+                    </div>
+                  </div>`;
+              }).join("") : `<p class="meta" style="text-align:center;padding:24px 0;color:var(--muted)">Henüz yorum yok. İlk yorumu sen bırak!</p>`}
+            </div>
+            ${m.muted ? `<p class="meta" style="margin-top:12px;text-align:center">Susturulduğun için yorum yapamazsın.</p>` : `
+              <form class="f" data-form="add-comment" style="margin-top:12px">
+                <div style="display:flex;gap:8px;align-items:center">
+                  ${av(m)}
+                  <input type="text" name="text" placeholder="Yorum ekle..." required maxlength="500" style="flex:1;border-radius:999px;padding:10px 16px">
+                  <button class="btn" style="min-height:44px;border-radius:999px;padding:0 18px">Gönder</button>
+                </div>
+              </form>`}
+          </div>
+        </div>`;
+
+      if (wasDrawerOpen) {
+        $("drawer-backdrop")?.classList.add("drawer-refresh");
+        const body = root.querySelector(".drawer-body");
+        if (body) body.scrollTop = previousScroll;
+      }
+    }
+
+    function render() {
+      const m = me();
+      S.users.forEach(u => { u.admin = isBoss(u); });
+      document.documentElement.dataset.skin = skin();
+
+      if (!m && !booted && (localStorage.getItem("yoldefteri_persist_session") || sessionStorage.getItem("yoldefteri_active_session"))) {
+        $("rail").hidden = true;
+        $("main").innerHTML = '<div class="wrap" style="min-height:70vh;display:grid;place-items:center"><p style="color:var(--muted)">Yükleniyor…</p></div>';
+        return;
+      }
+      if (!m) view = "auth";
+      else if (view === "auth" || (view === "admin" && !isStaff(m))) view = "home";
+
+      if (view === "auth") start3DBackground();
+      else stop3DBackground();
+
+      const n = S.site.name.split(" ");
+      const logoHtml = esc(n[0]) + (n.length > 1 ? ` <span>${esc(n.slice(1).join(" "))}</span>` : "");
+
+      const navItems = m ? [
+        ["home", "Akış", ICONS.home],
+        ["add", "Kamera", ICONS.add],
+        ["chat", "Sohbet", ICONS.chat],
+        ["account", "Hesabım", ICONS.account],
+        ["settings", "Ayarlar", ICONS.settings],
+        ...(isStaff(m) ? [["admin", "Panel", ICONS.admin]] : [])
+      ] : [];
+
+      $("rail").hidden = !m;
+      $("shell").classList.toggle("with-rail", !!m);
+      $("rail").innerHTML = m ? `
+        <div class="rail-logo">${logoHtml}</div>
+        ${navItems.map(([v, label, icon]) => `
+          <button type="button" class="rail-btn" data-go="${v}" ${v === view ? 'aria-current="page"' : ""}>
+            ${icon}
+            <span>${label}</span>
+            ${v === "chat" && social.unread ? `<span class="rail-badge" aria-label="${social.unread} okunmamış mesaj">${social.unread > 99 ? "99+" : social.unread}</span>` : ""}
+          </button>`).join("")}` : "";
+
+      if (view !== "add") stopCamera();
+
+      $("main").innerHTML = V[view]();
+      slideAnimDir = "";
+      renderModal();
+
+      try {
+        if (S.session) sessionStorage.setItem("yoldefteri_active_session", S.session);
+        if (view !== "auth") sessionStorage.setItem("yoldefteri_active_view", view);
+      } catch (e) {}
+
+      if (view === "home") {
+        updateCatGlider(false);
+        setupReels();
+      }
+      if (view === "add" && !draftMedia && m && !m.muted) startCamera();
+      if (view === "chat" && cloudUser) {
+        loadSocial();
+        requestAnimationFrame(scrollMessagesToEnd);
+      }
+    }
+
+    function updateCatGlider(animate = true) {
+      const wrap = $("cat-pills");
+      const glider = $("cat-glider");
+      if (!wrap || !glider) return;
+      const activeBtn = wrap.querySelector('.cat-pill[aria-pressed="true"]');
+      if (!activeBtn) return;
+      if (!animate) glider.style.transition = "none";
+      glider.style.width = activeBtn.offsetWidth + "px";
+      glider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      if (!animate) {
+        glider.offsetHeight;
+        glider.style.transition = "";
+      }
+      activeBtn.scrollIntoView?.({ behavior: animate ? "smooth" : "auto", inline: "center", block: "nearest" });
+    }
+
+    async function switchCategory(targetCat) {
+      if (cat === targetCat || feedTransitioning) return;
+      feedTransitioning = true;
+      haptic(10);
+      const order = ["Tümü", ...CATS, "Kaydedilenler"];
+      const forward = order.indexOf(targetCat) > order.indexOf(cat);
+      const pills = $("cat-pills");
+      if (pills) {
+        pills.querySelectorAll(".cat-pill").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.cat === targetCat)));
+        updateCatGlider(true);
+      }
+      try {
+        await playTransition($("reel-feed"), [
+          { opacity: 1, transform: "translateX(0) scale(1)", filter: "blur(0)" },
+          { opacity: 0, transform: `translateX(${forward ? -28 : 28}px) scale(.985)`, filter: "blur(6px)" }
+        ], { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+        cat = targetCat;
+        slideAnimDir = forward ? "slide-in-right" : "slide-in-left";
+        render();
+      } finally {
+        feedTransitioning = false;
+      }
+    }
+
+    async function switchMediaTab(targetTab, dir) {
+      if (mediaTab === targetTab || feedTransitioning) return;
+      feedTransitioning = true;
+      haptic(14);
+      const enterFromRight = dir !== "left";
+      try {
+        await playTransition($("reel-feed"), [
+          { opacity: 1, transform: "translateX(0) scale(1)", filter: "blur(0)" },
+          { opacity: 0, transform: `translateX(${enterFromRight ? -52 : 52}px) scale(.975)`, filter: "blur(8px)" }
+        ], { duration: 210, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+        mediaTab = targetTab;
+        slideAnimDir = enterFromRight ? "slide-in-right" : "slide-in-left";
+        render();
+      } finally {
+        feedTransitioning = false;
+      }
+    }
+
+    async function go(v) {
+      while (viewTransitioning) await new Promise(resolve => setTimeout(resolve, 40));
+      if (view === v) return;
+      viewTransitioning = true;
+      haptic(10);
+      if (view === "add" && v !== "add") {
+        stopCamera();
+        clearDraft();
+      }
+      try {
+        await playTransition($("main"), [
+          { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
+          { opacity: 0, transform: "translateY(-14px) scale(.99)", filter: "blur(6px)" }
+        ], { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+        view = v;
+        try { sessionStorage.setItem("yoldefteri_active_view", view); } catch (e) {}
+        armed = "";
+        editingCommentId = null;
+        if (v !== "home") commentDrawerPostId = null;
+        render();
+        scrollTo(0, 0);
+        await playTransition($("main"), [
+          { opacity: 0, transform: "translateY(20px) scale(.985)", filter: "blur(8px)" },
+          { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" }
+        ], { duration: 440, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+      } finally {
+        viewTransitioning = false;
+      }
+    }
+
+    function setupReels() {
+      const feed = $("reel-feed");
+      const swipe = $("swipe-area");
+      const tabLine = $("tab-line");
+      if (!feed || !swipe) return;
+
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            en.target.classList.toggle("is-active", en.isIntersecting);
+            const vid = en.target.querySelector("video");
+            if (!vid) return;
+            if (en.isIntersecting) vid.play().catch(() => {});
+            else vid.pause();
+          });
+        }, { root: feed, threshold: 0.65 });
+        feed.querySelectorAll(".reel-slide").forEach(s => obs.observe(s));
+      } else {
+        feed.querySelector(".reel-slide")?.classList.add("is-active");
+        feed.querySelector("video")?.play().catch(() => {});
+      }
+
+      let sx = 0, sy = 0, draggingX = false;
+      swipe.addEventListener("touchstart", e => {
+        if (e.target.closest("#cat-pills")) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        draggingX = false;
+      }, { passive: true });
+
+      swipe.addEventListener("touchmove", e => {
+        if (e.target.closest("#cat-pills")) return;
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          draggingX = true;
+          const clamped = Math.max(-90, Math.min(90, dx * 0.35));
+          feed.style.transition = "none";
+          feed.style.transform = `translateX(${clamped}px)`;
+          if (tabLine) {
+            const base = mediaTab === "image" ? "100%" : "0px";
+            const lineShift = Math.max(-24, Math.min(24, -dx * 0.16));
+            tabLine.style.transition = "none";
+            tabLine.style.transform = `translateX(calc(${base} + ${lineShift}px))`;
+          }
+        }
+      }, { passive: true });
+
+      swipe.addEventListener("touchend", e => {
+        if (tabLine) {
+          tabLine.style.transition = "";
+          tabLine.style.transform = "";
+        }
+        feed.style.transition = "";
+        feed.style.transform = "";
+
+        if (!draggingX) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && mediaTab === "video") switchMediaTab("image", "right");
+          else if (dx > 0 && mediaTab === "image") switchMediaTab("video", "left");
+        }
+      }, { passive: true });
+    }
+
+    async function remove(key) {
+      const [t, id] = key.split(":"), m = me();
+      if (t === "comment") {
+        S.comments = S.comments.filter(c => !(c.id === id && (isStaff(m) || c.user === m.id)));
+      }
+      if (t === "avatar") {
+        await delFile(m.avatar);
+        m.avatar = null;
+      }
+      if (t === "cover") {
+        await delFile(m.cover);
+        m.cover = null;
+      }
+      const drop = async p => {
+        await delFile(p.file);
+        S.posts = S.posts.filter(x => x !== p);
+        S.comments = S.comments.filter(c => c.post !== p.id);
+      };
+      if (t === "post") {
+        const p = S.posts.find(x => x.id === id);
+        if (p && (isStaff(m) || p.user === m.id)) await drop(p);
+      }
+      if (t === "user" && (isBoss(m) || id === m.id)) {
+        const u = S.users.find(x => x.id === id);
+        if (u && !isBoss(u)) {
+          for (const p of S.posts.filter(x => x.user === id)) await drop(p);
+          await delFile(u.avatar);
+          await delFile(u.cover);
+          S.comments = S.comments.filter(c => c.user !== id);
+          S.users = S.users.filter(x => x !== u);
+          if (S.session === id) S.session = null;
+        }
+      }
+      await save();
+      say("Silindi");
+    }
+
+    const F = {
+      async auth(d) {
+        const email = cleanMail(d.get("email")), pw = d.get("pw"), found = S.users.find(u => u.email === email);
+        const fail = t => {
+          const err = $("err");
+          if (err) { err.textContent = t; err.hidden = false; }
+        };
+        if (!/^[^@]+@[^@]+\.[^@.]{2,}$/.test(email)) return fail("E-posta geçerli görünmüyor.");
+
+        if (mode === "register") {
+          const name = d.get("name").trim();
+          if (!name) return fail("Adını yaz.");
+          if (found) return fail("Bu e-posta kayıtlı. Lütfen giriş yap.");
+          const salt = uid(), u = {
+            id: "u" + uid(),
+            name,
+            email,
+            salt,
+            pass: await hash(pw, salt),
+            admin: email === ADMIN_EMAIL,
+            mod: false,
+            muted: false,
+            blocked: false,
+            favs: [],
+            frame: "none",
+            cover: null,
+            theme: S.theme || ""
+          };
+          S.users.push(u);
+          S.session = u.id;
+        } else {
+          if (!found) return fail("Bu e-posta ile hesap bulunamadı.");
+          if (found.pass !== await hash(pw, found.salt)) return fail("Şifre yanlış.");
+          if (found.blocked && !isBoss(found)) return fail("Hesabın yasaklanmış.");
+          found.admin = isBoss(found);
+          S.session = found.id;
+        }
+        await save();
+        go("home");
+      },
+
+      async "post-draft"(d) {
+        if (!draftMedia) return say("Medya bulunamadı.");
+        const m = me();
+        if (m.muted) return say("Susturulduğun için paylaşım yapamazsın.");
+        const title = d.get("title").trim();
+        if (!title) return say("Başlık yaz.");
+
+        let fileBlob = draftMedia.blob;
+        const type = draftMedia.type;
+        if (type === "image") fileBlob = await shrink(fileBlob, 1440);
+        const fileId = await putFile(fileBlob);
+
+        let embeddedData = "";
+        if (type === "image" && fileBlob.size < 950000) {
+          embeddedData = (await blobToDataUrl(fileBlob)) || "";
+        }
+
+        const p = {
+          id: "p" + uid(),
+          user: S.session,
+          file: embeddedData || fileId,
+          mediaId: fileId,
+          type,
+          title,
+          desc: d.get("desc").trim(),
+          cat: d.get("cat"),
+          at: Date.now()
+        };
+        S.posts.unshift(p);
+        await save();
+        mediaTab = type;
+        clearDraft();
+        go("home");
+        say(type === "video" ? "Video başarıyla paylaşıldı ve kaydedildi!" : "Fotoğraf başarıyla paylaşıldı ve kaydedildi!");
+      },
+
+      async profile(d) {
+        const m = me(), n = d.get("name").trim();
+        if (!n) return say("Adını yaz.");
+        m.name = n;
+        await save();
+        render();
+        say("Profil kaydedildi");
+      },
+
+      async password(d) {
+        const m = me();
+        if (await hash(d.get("old"), m.salt) !== m.pass) return say("Mevcut şifre yanlış.");
+        m.pass = await hash(d.get("pw"), m.salt);
+        await save();
+        render();
+        say("Şifre değiştirildi");
+      },
+
+      async site(d) {
+        if (!isBoss(me())) return;
+        const n = d.get("sname").trim();
+        if (!n) return say("Site adı yaz.");
+        S.site = { name: n, about: d.get("about").trim() };
+        await save();
+        render();
+        say("Kaydedildi");
+      },
+
+      async "add-comment"(d) {
+        if (!commentDrawerPostId) return;
+        if (me().muted) return say("Susturulduğun için yorum yapamazsın.");
+        const text = d.get("text").trim();
+        if (!text) return;
+        S.comments.push({
+          id: "c" + uid(),
+          post: commentDrawerPostId,
+          user: S.session,
+          text,
+          at: Date.now(),
+          likes: [],
+          reports: []
+        });
+        await save();
+        renderModal();
+        say("Yorum eklendi");
+      },
+
+      async "edit-comment"(d, formEl) {
+        const cid = formEl.dataset.cid;
+        const c = S.comments.find(x => x.id === cid);
+        if (!c) return;
+        const text = d.get("text").trim();
+        if (!text) return;
+        c.text = text;
+        editingCommentId = null;
+        await save();
+        renderModal();
+        say("Yorum güncellendi");
+      }
+    };
+
+    let busy = false;
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      try { await fn(); } catch (e) { say("İşlem gerçekleştirilemedi."); }
+      busy = false;
+    }
+
+    document.addEventListener("change", e => {
+      const target = e.target;
+      if (target.id === "direct-avatar-input" && target.files[0]) {
+        const f = target.files[0];
+        run(async () => {
+          const m = me();
+          const b = await shrink(f, 320);
+          const dataUrl = await blobToDataUrl(b);
+          await delFile(m.avatar);
+          m.avatar = dataUrl || await putFile(b);
+          await save();
+          render();
+          say("Profil fotoğrafı güncellendi");
+        });
+      }
+      if (target.id === "direct-cover-input" && target.files[0]) {
+        const f = target.files[0];
+        run(async () => {
+          const m = me();
+          const b = await shrink(f, 1080);
+          const dataUrl = await blobToDataUrl(b);
+          await delFile(m.cover);
+          m.cover = dataUrl || await putFile(b);
+          await save();
+          render();
+          say("Profil arka planı güncellendi");
+        });
+      }
+      if (target.id === "gallery-pick-input" && target.files[0]) {
+        const f = target.files[0];
+        const isVid = f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name);
+        stopCamera();
+        clearDraft();
+        draftMedia = {
+          blob: f,
+          type: isVid ? "video" : "image",
+          previewUrl: URL.createObjectURL(f)
+        };
+        render();
+      }
+      if ((target.id === "native-cam-input" || target.id === "native-cam-quick") && target.files[0]) {
+        const f = target.files[0];
+        const isVid = f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name);
+        stopCamera();
+        clearDraft();
+        draftMedia = {
+          blob: f,
+          type: isVid ? "video" : "image",
+          previewUrl: URL.createObjectURL(f)
+        };
+        render();
+      }
+      if (target.id === "backup-import-input" && target.files[0]) {
+        const f = target.files[0];
+        run(async () => {
+          const data = JSON.parse(await f.text());
+          if (!Array.isArray(data.users)) return say("Geçersiz yedek dosyası.");
+          S = data;
+          await save();
+          await loadUrls();
+          render();
+          say("Yedek başarıyla yüklendi");
+        });
+      }
+    });
+
+    document.addEventListener("submit", e => {
+      e.preventDefault();
+      const k = e.target.dataset.form, d = new FormData(e.target);
+      if (F[k]) run(() => F[k](d, e.target));
+    });
+
+    document.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const d = b.dataset;
+
+      if (d.go) go(d.go);
+      if (d.cat && cat !== d.cat) switchCategory(d.cat);
+      if (d.mtab && mediaTab !== d.mtab) {
+        switchMediaTab(d.mtab, d.mtab === "image" ? "right" : "left");
+      }
+
+      if ("openComments" in d) {
+        commentDrawerPostId = d.openComments;
+        editingCommentId = null;
+        renderModal();
+      }
+      if ("closeComments" in d) {
+        commentDrawerPostId = null;
+        editingCommentId = null;
+        renderModal();
+        render();
+      }
+      if ("editComment" in d) {
+        editingCommentId = d.editComment;
+        renderModal();
+      }
+      if ("cancelEdit" in d) {
+        editingCommentId = null;
+        renderModal();
+      }
+      if ("likeComment" in d) {
+        run(async () => {
+          haptic(14);
+          const m = me();
+          const c = S.comments.find(x => x.id === d.likeComment);
+          if (!c) return;
+          if (!Array.isArray(c.likes)) c.likes = [];
+          if (c.likes.includes(m.id)) c.likes = c.likes.filter(id => id !== m.id);
+          else c.likes.push(m.id);
+          await save();
+          renderModal();
+        });
+      }
+      if ("reportComment" in d) {
+        run(async () => {
+          haptic(18);
+          const m = me();
+          const c = S.comments.find(x => x.id === d.reportComment);
+          if (!c) return;
+          if (!Array.isArray(c.reports)) c.reports = [];
+          if (c.reports.includes(m.id)) {
+            c.reports = c.reports.filter(id => id !== m.id);
+            say("Bildirim geri çekildi");
+          } else {
+            c.reports.push(m.id);
+            say("Yorum incelenmek üzere bildirildi");
+          }
+          await save();
+          renderModal();
+        });
+      }
+      if ("clearReport" in d) {
+        run(async () => {
+          if (!isStaff(me())) return;
+          const c = S.comments.find(x => x.id === d.clearReport);
+          if (c) c.reports = [];
+          await save();
+          render();
+          say("Bildirim temizlendi");
+        });
+      }
+      if ("bgPick" in d || "nameStyle" in d) {
+        run(async () => {
+          haptic(12);
+          const m = me();
+          if (!m) return;
+          const isBg = "bgPick" in d;
+          const opt = (isBg ? BG_FRAMES : NAME_STYLES).find(x => x.id === (isBg ? d.bgPick : d.nameStyle));
+          if (!opt || !canUse(opt, m)) return say("Bu seçenek Admin Premium'a özel.");
+          if (isBg) m.bgFrame = opt.id; else m.nameStyle = opt.id;
+          await save();
+          render();
+          say(isBg ? "Arka plan çerçevesi kaydedildi" : "İsim yazısı kaydedildi");
+        });
+      }
+      if ("framePick" in d) {
+        run(async () => {
+          haptic(12);
+          const m = me();
+          const fo = FRAMES.find(x => x.id === d.framePick);
+          if (!m || !fo || !canUse(fo, m)) return say("Bu çerçeve Admin Premium'a özel.");
+          m.frame = d.framePick;
+          await save();
+          render();
+          say("Çerçeve güncellendi");
+        });
+      }
+      if ("discardDraft" in d) {
+        clearDraft();
+        render();
+      }
+
+      if ("camFlip" in d) {
+        const ua2 = navigator.userAgent || "";
+        const mobile2 = /iPad|iPhone|iPod|Android|Mobi/i.test(ua2) || navigator.maxTouchPoints > 1;
+        if (!mobile2 && camDevices.length > 1) {
+          const i = camDevices.findIndex(x => x.deviceId === camDeviceId);
+          camDeviceId = camDevices[(i + 1) % camDevices.length].deviceId;
+        } else {
+          camDeviceId = "";
+          camFacing = camFacing === "environment" ? "user" : "environment";
+        }
+        startCamera();
+      }
+      if ("camRetry" in d) startCamera();
+      if (d.camMode) {
+        camMode = d.camMode;
+        render();
+      }
+
+      if (e.target.closest("#cam-shutter")) {
+        if (camMode === "photo") capturePhotoFromCamera();
+        else toggleVideoRecord();
+      }
+
+      if ("muteToggle" in d) {
+        const vid = b.closest(".reel-slide")?.querySelector("video");
+        if (vid) { vid.muted = !vid.muted; b.innerHTML = vid.muted ? ICONS.volOff : ICONS.volOn; }
+      }
+      if ("skinPick" in d) run(async () => {
+        const m = me();
+        if (m) m.theme = d.skinPick;
+        S.theme = d.skinPick;
+        await save();
+        render();
+      });
+      if ("mode" in d) { mode = mode === "register" ? "login" : "register"; render(); }
+      if ("logout" in d) run(async () => {
+        stopCamera();
+        S.session = null;
+        mode = "login";
+        try {
+          localStorage.removeItem("yoldefteri_persist_session");
+          sessionStorage.removeItem("yoldefteri_active_session");
+          sessionStorage.removeItem("yoldefteri_active_view");
+        } catch (e) {}
+        await save();
+        go("auth");
+      });
+      if (d.fav) run(async () => {
+        haptic(16);
+        const m = me(), i = d.fav;
+        m.favs = m.favs.includes(i) ? m.favs.filter(x => x !== i) : [...m.favs, i];
+        await save();
+        if (cat === "Kaydedilenler") {
+          slideAnimDir = "slide-in-right";
+          render();
+          return;
+        }
+        if (!b.isConnected) return;
+        const liked = m.favs.includes(i);
+        const count = postLikeCount(i);
+        b.setAttribute("aria-pressed", String(liked));
+        b.setAttribute("aria-label", `${formatCount(count)} beğeni. ${liked ? "Beğeniyi kaldır" : "Beğen ve kaydet"}`);
+        const countEl = b.querySelector(".action-count");
+        if (countEl) countEl.textContent = formatCount(count);
+        b.classList.remove("count-pop");
+        void b.offsetWidth;
+        b.classList.add("count-pop");
+      });
+      if (d.mod) run(async () => {
+        if (!isBoss(me())) return;
+        const u = user(d.mod);
+        if (!isBoss(u)) u.mod = !u.mod;
+        await save();
+        render();
+      });
+      if (d.muteUser) run(async () => {
+        if (!isStaff(me())) return;
+        const u = user(d.muteUser);
+        if (!isBoss(u)) u.muted = !u.muted;
+        await save();
+        render();
+      });
+      if (d.block) run(async () => {
+        if (!isStaff(me())) return;
+        const u = user(d.block);
+        if (!isBoss(u)) u.blocked = !u.blocked;
+        await save();
+        render();
+      });
+      if ("backupExport" in d) {
+        const blob = new Blob([JSON.stringify(S)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "yol-defteri-yedek.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        say("Yedek indirildi");
+      }
+      if (d.del) {
+        if (armed !== d.del) {
+          armed = d.del;
+          b.textContent = "Emin misin? Dokun";
+          setTimeout(() => { if (armed === d.del) { armed = ""; render(); } }, 4000);
+        } else {
+          run(async () => { armed = ""; await remove(d.del); render(); });
+        }
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const m = me();
+        if (m && view === "add" && !draftMedia && !m.muted) {
+          const live = camStream && camStream.getVideoTracks().some(t => t.readyState === "live");
+          if (!live) startCamera();
+        }
+        if (m && view === "auth") {
+          const savedView = sessionStorage.getItem("yoldefteri_active_view");
+          view = (savedView && savedView !== "auth" && V[savedView]) ? savedView : "home";
+          render();
+        }
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      const m = me();
+      if (m && view === "auth") {
+        const savedView = sessionStorage.getItem("yoldefteri_active_view");
+        view = (savedView && savedView !== "auth" && V[savedView]) ? savedView : "home";
+        render();
+      }
+    });
+
+    try {
+      const quickCached = JSON.parse(localStorage.getItem("yoldefteri_state_v2") || "null");
+      const quickSess = sessionStorage.getItem("yoldefteri_active_session") || localStorage.getItem("yoldefteri_persist_session");
+      const quickView = sessionStorage.getItem("yoldefteri_active_view");
+      if (quickCached && Array.isArray(quickCached.users)) S = quickCached;
+      if (!S.session && quickSess) S.session = quickSess;
+      if (S.users.length) mode = "login";
+      if (S.session && S.users.some(u => u.id === S.session)) {
+        view = (quickView && quickView !== "auth" && V[quickView]) ? quickView : "home";
+      }
+      render();
+    } catch (e) {}
+
+    (async () => {
+      try {
+        if (window.indexedDB) {
+          const dbPromise = new Promise((resolve, reject) => {
+            const o = indexedDB.open("yoldefteri", 2);
+            o.onupgradeneeded = () => {
+              if (!o.result.objectStoreNames.contains("kv")) o.result.createObjectStore("kv");
+            };
+            o.onsuccess = () => resolve(o.result);
+            o.onerror = () => reject(o.error);
+            o.onblocked = () => reject(new Error("blocked"));
+          });
+          const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000));
+          idb = await Promise.race([dbPromise, timeoutPromise]);
+
+          const dbState = await read("state");
+          const localState = quickCached;
+          if (dbState && Array.isArray(dbState.users)) {
+            const activeSess = S.session || localStorage.getItem("yoldefteri_persist_session") || dbState.session;
+            const localUsers = (localState && Array.isArray(localState.users)) ? localState.users : [];
+            S = dbState;
+            if (localState && Array.isArray(localState.posts)) {
+              for (const lp of localState.posts) {
+                if (!S.posts.some(sp => sp.id === lp.id)) S.posts.push(lp);
+              }
+              S.posts.sort((a, b) => (b.at || 0) - (a.at || 0));
+            }
+            if (localState && Array.isArray(localState.comments)) {
+              for (const lc of localState.comments) {
+                if (!S.comments.some(sc => sc.id === lc.id)) S.comments.push(lc);
+              }
+            }
+            for (const lu of localUsers) {
+              const du = S.users.find(u => u.id === lu.id);
+              if (!du) S.users.push(lu);
+              else for (const k of ["frame", "bgFrame", "nameStyle", "theme"]) if (lu[k] && !du[k]) du[k] = lu[k];
+            }
+            if (activeSess && S.users.some(u => u.id === activeSess)) {
+              S.session = activeSess;
+            }
+          }
+        }
+      } catch (e) {
+        idb = null;
+      }
+
+      try {
+        await ensureAdmin();
+        S.users.forEach(u => { u.admin = isBoss(u); });
+        await save();
+        await loadUrls();
+      } catch (e) {}
+
+      booted = true;
+      if (S.users.length) mode = "login";
+      if (S.session && S.users.some(u => u.id === S.session)) {
+        const savedView = sessionStorage.getItem("yoldefteri_active_view");
+        if (savedView && savedView !== "auth" && V[savedView]) view = savedView;
+        else if (view === "auth") view = "home";
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
